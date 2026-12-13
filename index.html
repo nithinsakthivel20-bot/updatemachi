@@ -111,10 +111,6 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
 .grid img.active{border-color:var(--accent)}
 
 /* Image groups */
-.sgroup{margin-top:16px}
-.shead{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;margin-bottom:8px;gap:8px}
-.shead a{font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--line-2);padding:4px 10px;border-radius:8px;flex-shrink:0}
-.badge{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border:1px solid var(--line-2);border-radius:5px;padding:2px 6px;margin-right:8px;vertical-align:1px}
 .hrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .hrow::-webkit-scrollbar{display:none}
 .hrow img{width:96px;height:96px;flex-shrink:0;object-fit:cover;border-radius:8px;border:2px solid transparent;background:var(--surface-2);cursor:pointer}
@@ -124,21 +120,25 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
 #hdTerms:empty,#hdStatus:empty,#hdGrid:empty{display:none}
 #hdTerms button{max-width:90%;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:18px;padding:8px 12px;cursor:pointer}
 #hdTerms button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
-#hdGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;margin-top:10px}
+.photoGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;margin-top:10px}
 .hdPick{display:block;width:100%;padding:0;position:relative;border:2px solid transparent;border-radius:9px;overflow:hidden;cursor:pointer;background:var(--bg)}
 .hdPick img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%}
 .hdPick span{position:absolute;bottom:0;left:0;right:0;padding:14px 0 4px;background:linear-gradient(transparent,#000d);color:white;font:600 11px system-ui}
 .hdPick[aria-pressed=true]{border-color:var(--accent)}
 .hdPick[aria-busy=true]{opacity:.5}
-#hdGrid a,#hdLarge{display:block;color:var(--muted);font-size:12px;text-decoration:none;padding:4px 0}
-#hdGrid a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hdLarge{color:var(--accent);text-align:center;margin-top:8px;overflow-wrap:anywhere}
+#photoLinks{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+#photoLinks a,.photoGrid a,#articleLinks a{font-size:12px;color:var(--muted);text-decoration:none}
+#photoLinks a{background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);padding:7px 9px;border-radius:8px}
+#photoLinks a:first-child,#photoLinks a:nth-child(2){color:var(--accent)}
+.photoGrid a,#articleLinks a{display:block;padding:5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photoGrid a{font-size:11px}
+#articleLinks img{float:left;width:54px;height:42px;object-fit:cover;border-radius:6px;margin-right:8px}
+#relatedGrid .sec{text-transform:none;letter-spacing:0;color:var(--text);font-size:13px}
+#articleLinks a{color:var(--text);border-bottom:1px solid var(--line);padding:8px 0}
+#articleLinks small{color:var(--muted);display:block;font-size:11px}
+#coverage{margin-bottom:14px}
 #hdMore{margin-top:10px}
 #hdStatus{color:var(--muted)}
-.qrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
-.qrow span{font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qbtns{display:flex;gap:6px}
-.qbtns a{font-size:12px;color:var(--text);text-decoration:none;border:1px solid var(--line-2);border-radius:8px;padding:5px 9px;background:var(--surface-2)}
 .links{display:flex;flex-wrap:wrap;gap:6px}
 .links a,.links button{font-size:12.5px;color:var(--text);text-decoration:none;background:var(--surface-2);border:1px solid var(--line-2);padding:6px 11px;border-radius:8px;cursor:pointer}
 .links button.active{background:var(--accent);color:var(--ink);border-color:var(--accent)}
@@ -309,23 +309,27 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
       <button class="btn btn-secondary" onclick="openCollage()" data-icon="grid"><span>Make a collage</span></button>
     </div>
     <input type="file" id="photoFile" accept="image/*" hidden>
-    <div class="sec"><label for="hdQuery">More HD photos</label></div>
+    <div class="sec"><label for="hdQuery">Find HD photos</label></div>
     <form id="hdForm" class="inline">
       <input id="hdQuery" type="text" maxlength="120" placeholder="Actor, person or keyword" enterkeyhint="search" required>
       <button class="btn btn-primary btn-sm" type="submit">Search</button>
     </form>
     <div id="hdTerms"></div>
-    <p class="hint" id="hdStatus" role="status"></p>
-    <div id="hdGrid"></div>
-    <button class="btn btn-secondary hidden" id="hdMore" type="button">Show more HD photos</button>
-    <a class="hidden" id="hdLarge" target="_blank" rel="noopener noreferrer"></a>
-    <div id="suggestBox" class="hidden">
-      <div class="sec" style="margin-top:20px">Suggested images</div>
-      <div id="imgGroups"></div>
-      <div class="sec" style="margin-top:22px">Search the web</div>
-      <div id="imgLinks"></div>
-      <p class="hint">Long-press an image in Google or X to save it, then use Upload photo.</p>
+    <div id="photoLinks" class="hidden">
+      <a id="hdRecent" target="_blank" rel="noopener noreferrer">Past week ↗</a>
+      <a id="hdInsta" target="_blank" rel="noopener noreferrer">Instagram posts ↗</a>
+      <a id="hdLarge" target="_blank" rel="noopener noreferrer">Large images ↗</a>
+      <a id="hdX" target="_blank" rel="noopener noreferrer">X ↗</a>
     </div>
+    <div id="coverage" class="hidden">
+      <div class="sec" id="coverageLabel">Recent coverage</div>
+      <div id="articlePhotos" class="photoGrid"></div>
+      <div id="articleLinks"></div>
+    </div>
+    <p class="hint" id="hdStatus" role="status"></p>
+    <div id="hdGrid" class="photoGrid"></div>
+    <button class="btn btn-secondary hidden" id="hdMore" type="button">Show more HD photos</button>
+    <div id="relatedGrid"></div>
   </section>
 
   <!-- CAPTION -->
@@ -474,7 +478,7 @@ const LAYOUTS = {
        { n: 'Big top',   t: S('h', .6, 0, S('v', 1/3, 1, S('v', .5, 2, 3))) },
        { n: 'Columns',   t: S('v', .25, 0, S('v', 1/3, 1, S('v', .5, 2, 3))) } ]
 };
-const TYPE_LABEL = { person: 'Person', place: 'Place', object: 'Object', organisation: 'Org', organization: 'Org', event: 'Event', news: 'News' };
+
 const ICONS = {
   refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
@@ -709,7 +713,7 @@ async function setPhoto(src, cors, fallback, hdButton){
     const img = await loadImg(src, cors, fallback);
     if (request !== photoRequest) return;
     if (hdButton && !isHD(img.naturalWidth, img.naturalHeight)){
-      hdButton.parentElement.remove();
+      hdButton.dropPhoto();
       toast('This file is below 1080 px. Choose another photo.');
       return;
     }
@@ -1010,6 +1014,7 @@ async function fetchTweet(){
   if (!t){ xs.textContent = 'Could not fetch. The post may be private or the service is down. Copy the text manually.'; xs.className = 'status err'; return; }
 
   t.text = t.text.replace(/https?:\/\/t\.co\/\S+/g, '').trim();
+  resetHD();
   xData = t;
   $('news').value = t.text; syncHeadlineFromNews();
   $('xWho').textContent = `${t.name || ''} @${t.handle || p.user}`;
@@ -1086,17 +1091,12 @@ Keys:
 
 ${CAPTION_SPEC}
 
-"subjects": array of 3-5 GENERAL visual subjects for finding photos, most important first: the main person(s), the main place, and the key object or topic.
-   EVERYTHING must be LOCALISED to Tamil Nadu / India. Example: use "TNSTC bus" not "bus"; "Chennai auto rickshaw" not "auto rickshaw"; "Tamil Nadu police" not "police".
-   Each item is an object:
-   {"name": short display name (e.g. "CM Vijay"),
-    "type": one of "person", "place", "object", "organisation", "event",
-    "wiki": exact English Wikipedia article title, preferring Indian / Tamil Nadu specific articles (e.g. "Vijay (actor)", "Tamil Nadu State Transport Corporation", "Chennai"), else "",
-    "commons": a Wikimedia Commons category name WITHOUT the "Category:" prefix that most likely exists and is India / Tamil Nadu specific (e.g. "Buses in Tamil Nadu", "Auto rickshaws in Chennai", "Vijay (actor)", "Madras High Court"), else "",
-    "query": 2-5 word localised photo search (e.g. "TNSTC bus Tamil Nadu", "Chennai auto rickshaw")}
-   Subjects must be general things that have photos, NOT the specific event or decision.
+"subjects": 1-5 named subjects who actually feature in the story, most important first. Include only central people, films, teams, events or places. Omit incidental mentions and generic objects. Use the actual location and language of the news. Never add unrelated local subjects.
+   Each item: {"name": exact searchable name without honorifics, "type": "person", "film", "place", "event" or "organisation", "query": name with a short distinguishing term if needed, "commons": exact Commons category if known, otherwise ""}.
+   For a single-name actor include the word actor in query. Keep different people separate.
 
-"google_queries": array of 3 Google Image searches localised to Tamil Nadu / India: the first is specific to this exact news (to find news photos), the other two are general.
+"google_queries": 1-3 concise photo searches. FIRST give the shortest distinctive combination for the exact news, such as "Suriya S49", "Kamal Haasan Sandiyar", or "Lokmanya Tilak Terminus". Include both person and film when available. Keep identifiers and team names. Do not add generic words like latest, news, photos, HD or poster. Other searches can use an alternate spelling or the event name.
+${search ? 'Use current relevant reporting and original public announcements, including public Instagram posts when available, as search sources. Never guess social handles or URLs.' : ''}
 
 EXAMPLES of tone and format (illustrations only; use facts from the current NEWS instead):
 One line: "*Indian Railways* approves a *₹468 crore* expansion of Mumbai's *Lokmanya Tilak Terminus*."
@@ -1358,261 +1358,314 @@ ${kw}`;
 }
 
 // ---------- Image search ----------
-const BAD_IMG = /logo|icon|flag|map|symbol|seal|emblem|signature|coat.of.arms|locator|chart|graph|diagram|banner|button|stub|wikipedia|wikimedia|commons-|disambig|portal|padlock/i;
 async function getJSON(url, ms = 10000){
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(url, { signal: c.signal }); return await r.json(); }
   finally { clearTimeout(t); }
 }
-function wmItem(ii){
-  return { original: ii.url, thumb: ii.thumburl || ii.url, src: ii.thumburl ? ii.thumburl.replace(/\/\d+px-/, '/1280px-') : ii.url, fallback: proxy(ii.url) + '&w=1600' };
-}
-function filterWM(d){
-  return Object.values(d.query?.pages || {})
-    .filter(p => { const ii = p.imageinfo?.[0]; return ii && /jpeg|png|webp/.test(ii.mime) && (ii.width || 0) >= 500 && !BAD_IMG.test(p.title); })
-    .map(p => wmItem(p.imageinfo[0]));
-}
-async function wikiResolve(q){
-  const d = await getJSON(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch=${enc(q)}&prop=pageimages&piprop=thumbnail|original&pithumbsize=330`);
-  const p = Object.values(d.query?.pages || {})[0];
-  if (!p) return null;
-  const lead = p.thumbnail ? { original: p.original?.source, thumb: p.thumbnail.source, src: p.thumbnail.source.replace(/\/\d+px-/, '/1280px-'),
-                               fallback: p.original ? proxy(p.original.source) + '&w=1600' : proxy(p.thumbnail.source) } : null;
-  return { title: p.title, lead };
-}
-async function wikiArticleImages(title){
-  return filterWM(await getJSON(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=images&gimlimit=40&titles=${enc(title)}&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330`));
-}
-async function commonsCategory(cat){
-  return filterWM(await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=categorymembers&gcmtitle=${enc('Category:' + cat)}&gcmtype=file&gcmlimit=30&gcmsort=timestamp&gcmdir=desc&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330`));
-}
-async function commonsSearch(q){
-  return filterWM(await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=${enc(q + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330`));
-}
-async function openverse(q){
-  const d = await getJSON(`https://api.openverse.org/v1/images/?q=${enc(q)}&page_size=10&mature=false`);
-  return (d.results || [])
-    .filter(r => r.url && (!r.width || r.width >= 600))
-    .map(r => ({ original: r.url, thumb: r.thumbnail || r.url, src: proxy(r.url) + '&w=1600', fallback: r.url }));
-}
-// Main photo (og:image) from the news articles found by web search
-async function newsPhotos(sources){
-  if (!sources.length) return [];
-  const res = await Promise.allSettled(sources.slice(0, 5).map(s => getJSON('https://api.microlink.io/?url=' + enc(s.uri), 15000)));
-  const items = [], seen = new Set();
-  res.forEach(r => {
-    if (r.status !== 'fulfilled') return;
-    const u = r.value?.data?.image?.url;
-    if (r.value.status === 'success' && u && !seen.has(u)){
-      seen.add(u);
-      items.push({ thumb: proxy(u) + '&w=300', src: proxy(u) + '&w=1600', fallback: u });
-    }
-  });
-  return items;
-}
-async function fetchSubject(s){
-  const items = [], seen = new Set();
-  const add = list => list.forEach(it => { if (it && it.src && !seen.has(it.src)){ seen.add(it.src); items.push(it); } });
-  const tasks = [];
-  if (s.commons) tasks.push(commonsCategory(s.commons));
-  tasks.push((async () => {
-    const r = await wikiResolve(s.wiki || s.name);
-    if (!r) return [];
-    const arts = await wikiArticleImages(r.title).catch(() => []);
-    return (r.lead ? [r.lead] : []).concat(arts.slice(0, 8));
-  })());
-  if (s.type !== 'person') tasks.push(openverse(s.query || s.name));
-  (await Promise.allSettled(tasks)).forEach(r => { if (r.status === 'fulfilled') add(r.value); });
-  if (items.length < 5){ try { add(await commonsSearch(s.query || s.name)); } catch(_){} }
-  return { ...s, items: items.slice(0, 14) };
-}
-function renderQuickLinks(gq){
-  $('imgLinks').innerHTML = gq.map(q => `
-    <div class="qrow"><span>${esc(q)}</span>
-      <div class="qbtns">
-        <a target="_blank" href="${gImg(q)}">Google</a>
-        <a target="_blank" href="${gImg(q)}&tbs=qdr:w">Past week</a>
-        <a target="_blank" href="https://x.com/search?q=${enc(q)}&f=media">X</a>
-      </div>
-    </div>`).join('');
-}
-async function loadSuggestions(subjects, gq, sources){
-  resetHD();
-  const generation = ++suggestionGeneration;
-  hdSubjects = subjects;
-  if (document.querySelector('[data-panel="photo"].active')) showHDTerms();
-  $('suggestBox').classList.remove('hidden');
-  renderQuickLinks(gq);
-  $('imgGroups').innerHTML = '<p class="hint">Finding images…</p>';
-  allImgs = [];
-  const [news, ...groups] = await Promise.all([
-    newsPhotos(sources).catch(() => []),
-    ...subjects.slice(0, 5).map(s => fetchSubject(s).catch(() => ({ ...s, items: [] })))
-  ]);
-  if (generation !== suggestionGeneration) return;
-  const all = [];
-  if (news.length) all.push({ name: 'From news articles', type: 'news', items: news, query: gq[0] || '' });
-  all.push(...groups.filter(grp => grp.items.length));
-  $('imgGroups').innerHTML = all.map(grp => {
-    const start = allImgs.length; allImgs.push(...grp.items);
-    return `<div class="sgroup">
-      <div class="shead"><span><span class="badge">${TYPE_LABEL[grp.type] || 'Topic'}</span>${esc(grp.name)}</span>
-        ${grp.query || grp.name ? `<a target="_blank" href="${gImg(grp.query || grp.name)}">Google</a>` : ''}</div>
-      <div class="hrow">${grp.items.map((it, k) => `<img src="${esc(it.thumb)}" loading="lazy" data-i="${start + k}" alt="">`).join('')}</div>
-    </div>`;
-  }).join('') || '<p class="hint">No free images found. Use the web search links below.</p>';
-  $('imgGroups').querySelectorAll('img').forEach(img => {
-    img.onclick = () => {
-      document.querySelectorAll('.hrow img').forEach(x => x.classList.remove('active'));
-      img.classList.add('active');
-      const it = allImgs[img.dataset.i];
-      setPhoto(it.src, true, it.fallback);
-    };
-    img.onerror = () => img.remove();
-  });
-}
-
-// ---------- Extra HD photos ----------
-let suggestionGeneration = 0, hdSubjects = [], hdPhotos = [], hdSearch = null, hdContext = '';
+// Only admit pictures whose own metadata supports the selected subject.
 const isHD = (w,h) => w >= 1080 && h >= 1080;
 const cleanTerm = q => String(q || '').replace(/\s+/g,' ').trim().slice(0,120);
-const termKey = q => cleanTerm(q).toLowerCase();
+const words = s => String(s || '').normalize('NFKC').toLowerCase()
+  .replace(/[’']s\b/g,'').replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+const hasPhrase = (text,q) => !!q && (' '+text+' ').includes(' '+q+' ');
+const omit = new Set(['hd','photo','photos','picture','pictures','images','image','latest','news','official','the','of','in','at','on','and','with','new']);
+function subjectKey(s){
+  return words(s).replace(/\b([a-z]{1,3}) (\d{2,3})\b/g,'$1$2').split(' ').filter(w => !omit.has(w)).join(' ');
+}
+function matches(text,query){
+  const q = subjectKey(query), body = subjectKey(text);
+  if (!q) return false;
+  if (hasPhrase(body,q)) return true;
+  // Keep complete tokens and numbers, including film codes such as S49.
+  const tokens = new Set(body.split(' '));
+  return q.split(' ').every(w => tokens.has(w));
+}
+function photoKey(url){
+  try{
+    const u = new URL(url);
+    const path = decodeURIComponent(u.pathname).replace('/thumb/','/').replace(/\/\d+px-[^/]+$/,'');
+    if (u.hostname.endsWith('staticflickr.com')) return 'flickr:'+path.split('/').pop().split('_')[0];
+    return u.hostname.replace(/^(thumb|upload)\.wikimedia\.org$/,'wikimedia.org')+path.toLowerCase();
+  }catch(_){ return url; }
+}
+function photoDate(value){
+  const date = String(value || '').match(/^(?:19|20)\d\d(?:-\d\d(?:-\d\d)?)?/)?.[0];
+  return date && Date.parse(date) <= Date.now()+86400000 ? date : '';
+}
+function fromCommons(d){
+  if (d.error) throw new Error('Commons unavailable');
+  return Object.values(d.query?.pages || {}).sort((a,b)=>a.index-b.index).flatMap(p=>{
+    const ii = p.imageinfo?.[0];
+    if (!ii || !/^image\/(jpeg|png|webp)$/.test(ii.mime)) return [];
+    const meta = ii.extmetadata || {};
+    return [{...ii,title:p.title.replace(/^File:/,''),source:'Commons',
+      description:meta.ImageDescription?.value || '',categories:(meta.Categories?.value || '').split('|'),
+      date:photoDate(meta.DateTimeOriginal?.value)}];
+  });
+}
+const wmBase = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*';
+const wmProps = '&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiextmetadatafilter=DateTimeOriginal%7CImageDescription%7CCategories&iiurlwidth=330';
+async function hdCommons(q, offset){
+  const terms = q + ' filetype:bitmap filew:>1079 fileh:>1079';
+  const d = await getJSON(wmBase+'&generator=search&gsrnamespace=6&gsrlimit=50&gsrsort=create_timestamp_desc&gsrsearch='+enc(terms)+wmProps+(offset?'&gsroffset='+offset:''));
+  return {items:fromCommons(d),next:d.continue?.gsroffset};
+}
+async function hdCategory(cat, cursor){
+  const d = await getJSON(wmBase+'&generator=categorymembers&gcmtitle='+enc('Category:'+cat)+'&gcmtype=file&gcmlimit=40&gcmsort=timestamp&gcmdir=desc'+wmProps+(cursor?'&gcmcontinue='+enc(cursor):''));
+  return {items:fromCommons(d),next:d.continue?.gcmcontinue};
+}
+async function hdOpenverse(q,page){
+  const d = await getJSON('https://api.openverse.org/v1/images/?q='+enc(q)+'&page_size=20&mature=false'+(page>1?'&page='+page:''));
+  if (!Array.isArray(d.results)) throw new Error('Openverse unavailable');
+  return {next:page<d.page_count?page+1:null,items:d.results.map(i=>({
+    url:i.url, thumburl:i.thumbnail, title:i.title || '', width:i.width,height:i.height,
+    descriptionurl:i.foreign_landing_url,source:'Openverse',date:''
+  }))};
+}
+function photoScore(i,state){
+  if (!isHD(i.width,i.height) || !/^https:\/\//i.test(i.url)) return 0;
+  const title = words(i.title), desc = words(i.description).slice(0,400);
+  if (/\b(logo|signature|icon|diagram|map|flag|seal|emblem|symbol|autograph|statue|waxwork|fanart|ai generated|midjourney|illustration)\b/.test(title)) return 0;
+  const name = subjectKey(state.name);
+  if (!name) return 0;
+  const category = (i.categories || []).some(c => words(c)===name ||
+    (state.cat && words(c)===words(state.cat) && matches(c,name)));
+  const inTitle = matches(title,name);
+  const inDescription = hasPhrase(desc,name) && desc.indexOf(name)<95;
+  if (!inTitle && !category && !inDescription) return 0;
+  if (state.singlePerson && !category && (state.cat || !matches(title+' '+desc,state.lookup))) return 0;
+  // An image of a namesake or another guest should not win on resolution.
+  if (!inTitle && !category && (name.split(' ').length===1 || !inDescription)) return 0;
+  return (inTitle ? 4 : 0)+(category ? 3 : 0)+(inDescription ? 1 : 0)+(i.height>=i.width ? 1 : 0);
+}
+
+let hdSubjects=[],hdPhotos=[],hdSearch=null,hdContext='',storyQuery='',storySources=[],articleData=null,alternates=[];
 function resetHD(){
-  hdSubjects = []; hdPhotos = []; hdSearch = null; hdContext = '';
-  $('hdTerms').replaceChildren(); $('hdGrid').replaceChildren();
-  $('hdQuery').value = ''; $('hdStatus').textContent = '';
-  $('hdLarge').classList.add('hidden'); $('hdMore').classList.add('hidden');
+  hdSubjects=[]; hdPhotos=[]; allImgs=[]; hdSearch=null; hdContext='';
+  storyQuery=''; storySources=[]; articleData=null; alternates=[];
+  for (const id of ['hdGrid','hdTerms','hdStatus','articlePhotos','articleLinks','relatedGrid']) $(id).replaceChildren();
+  $('hdQuery').value='';
+  for (const id of ['hdMore','photoLinks','coverage']) $(id).classList.add('hidden');
+}
+function loadSuggestions(subjects,gq,sources){
+  resetHD();
+  hdSubjects=subjects.slice(0,5);
+  storyQuery=cleanTerm(gq[0] || hdSubjects[0]?.name);
+  alternates=gq.slice(1,3).map(cleanTerm);
+  storySources=sources.filter(s=>/^https:\/\//i.test(s.uri)).slice(0,9);
+  for (const url of ($('news').value+' '+$('context').value).match(/https:\/\/(?:www\.)?instagram\.com\/(?:p|reel)\/[\w-]+/ig) || [])
+    storySources.unshift({uri:url});
+  if (document.querySelector('[data-panel="photo"].active')) showHDTerms();
 }
 function showHDTerms(){
-  // The word editor stores multiword highlights as *Kamal* *Haasan*.
-  const highlights = [...$('headline').value.matchAll(/\*([^*\n]+)\*(?:[ \t]+\*[^*\n]+\*)*/g)]
-    .map(m => cleanTerm(m[0].replace(/\*/g,'')).replace(/[’']s$/i,''))
-    .filter(q => /\p{L}/u.test(q) && !/^[₹$€\d]/.test(q) && q.split(' ').length <= 7);
-  const people = hdSubjects.filter(s => s.type === 'person').map(s => cleanTerm(s.name));
-  const names = hdSubjects.map(s => cleanTerm(s.name));
-  const matching = people.filter(n => highlights.some(h => termKey(h).includes(termKey(n))));
-  const list = new Map();
-  const specifics = hdSubjects.filter(s => s.type === 'person').map(s => cleanTerm(s.query));
-  for (const q of [...matching,...people,...highlights,...names,...specifics]){
-    if (q && !list.has(termKey(q))) list.set(termKey(q),q);
+  const highlights=[...$('headline').value.matchAll(/\*([^*\n]+)\*(?:[ \t]+\*[^*\n]+\*)*/g)]
+    .map(m=>cleanTerm(m[0].replace(/\*/g,'')).replace(/[’']s$/i,''))
+    .filter(q=>/\p{L}/u.test(q) && !/^[₹$€]/.test(q) && q.split(' ').length<=7);
+  const names=hdSubjects.map(s=>cleanTerm(s.name)).filter(Boolean);
+  const list=new Map();
+  for (const q of [storyQuery,...names,...alternates,...highlights]){
+    if (!subjectKey(q) || list.has(subjectKey(q))) continue;
+    if (names.length && !names.includes(q) && !alternates.includes(q) && q!==storyQuery && !matches(storyQuery,q) &&
+      !names.some(n=>matches(n,q)) && !/^[A-Z][\p{L}\d-]+/u.test(q)) continue;
+    list.set(subjectKey(q),q);
   }
   $('hdTerms').replaceChildren();
   for (const q of list.values()){
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = q;
-    b.onclick = () => searchHD(q);
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=q; b.onclick=()=>searchHD(q);
     $('hdTerms').append(b);
   }
-  const context = JSON.stringify([highlights,names]);
-  if (list.size && context !== hdContext) searchHD(list.values().next().value);
-  hdContext = context;
+  const context=JSON.stringify([...list.keys()]);
+  if (list.size && context!==hdContext) searchHD(list.values().next().value);
+  hdContext=context;
   markHDTerm();
 }
 function markHDTerm(){
   for (const b of $('hdTerms').children)
-    b.setAttribute('aria-pressed',String(termKey(b.textContent) === termKey(hdSearch?.q)));
+    b.setAttribute('aria-pressed',String(words(b.textContent)===words(hdSearch?.q)));
 }
-function photoKey(url){
-  try {
-    const u = new URL(url);
-    return decodeURIComponent(u.pathname).replace('/thumb/','/').replace(/\/\d+px-[^/]+$/,'').toLowerCase();
-  }catch(_){ return url; }
+function externalPhotos(q){
+  $('photoLinks').classList.remove('hidden');
+  $('hdRecent').href=gImg(q)+'&tbs=qdr:w,isz:l';
+  $('hdLarge').href=gImg(q)+'&tbs=isz:l';
+  $('hdInsta').href='https://www.google.com/search?q='+enc('site:instagram.com (inurl:/p/ OR inurl:/reel/) '+q)+'&tbs=qdr:m';
+  $('hdInsta').title='Search Google for public Instagram posts from the past month';
+  $('hdX').href='https://x.com/search?q='+enc(q+' filter:images')+'&f=live';
 }
-async function hdCommons(q, offset){
-  const terms = q + ' filetype:bitmap filew:>1079 fileh:>1079';
-  const d = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=' + enc(terms) + '&prop=imageinfo&iiprop=url%7Cmime%7Csize&iiurlwidth=330' + (offset ? '&gsroffset=' + offset : ''));
-  if (d.error) throw new Error('Commons unavailable');
-  const items = Object.values(d.query?.pages || {}).sort((a,b) => a.index-b.index)
-    .map(p => ({...p.imageinfo?.[0], title:p.title.replace(/^File:/,''), source:'Commons'}))
-    .filter(i => /image\/(jpeg|png|webp)/.test(i.mime));
-  return {items, next:d.continue?.gsroffset};
+function appendPhoto(i,state,target=$('hdGrid')){
+  const key=photoKey(i.url);
+  if (state.seen.has(key)) return;
+  state.seen.add(key);
+  const thumb=/^https:\/\//i.test(i.thumburl) ? i.thumburl : proxy(i.url)+'&w=330';
+  const link=/^https:\/\//i.test(i.descriptionurl) ? i.descriptionurl : i.url;
+  const item={thumb,src:i.url,fallback:proxy(i.url)+'&w=2560&h=2560&fit=inside&we',hd:true};
+  const gallery=target===$('hdGrid') ? hdPhotos : allImgs;
+  gallery.push(item);
+  const tile=document.createElement('div');
+  tile.innerHTML='<button type="button" class="hdPick" aria-pressed="false"><img loading="lazy"><span></span></button><a target="_blank" rel="noopener noreferrer"></a>';
+  const img=tile.querySelector('img'),button=tile.querySelector('button'),a=tile.querySelector('a');
+  img.alt=i.title; button.title=i.title;
+  tile.querySelector('span').textContent=i.width+' × '+i.height;
+  a.href=link; a.title=i.title+' · '+i.source; a.textContent=(i.date || i.source)+' ↗';
+  button.onclick=()=>setPhoto(item.src,true,item.fallback,button);
+  button.dropPhoto=()=>{
+    if (hdSearch!==state) return;
+    tile.remove();
+    const index=gallery.indexOf(item);
+    if (index>=0) gallery.splice(index,1);
+    if (target===$('hdGrid') && !gallery.length && !state.busy) $('hdStatus').textContent='No previews available. Try the source searches above.';
+    if (!target.children.length && target.parentElement=== $('relatedGrid')){ target.previousElementSibling.remove(); target.remove(); }
+  };
+  img.onerror=()=>{
+    const backup=proxy(i.url)+'&w=330';
+    if (img.src!==backup){ item.thumb=img.src=backup; return; }
+    button.dropPhoto();
+  };
+  img.src=thumb;
+  target.append(tile);
 }
-async function hdOpenverse(q, page){
-  const d = await getJSON('https://api.openverse.org/v1/images/?q=' + enc(q) + '&page_size=20&mature=false' + (page > 1 ? '&page=' + page : ''));
-  if (!Array.isArray(d.results)) throw new Error('Openverse unavailable');
-  return {next:page < d.page_count ? page+1 : null, items:d.results.map(i => ({
-    url:i.url, thumburl:i.thumbnail, title:i.title || q, width:i.width, height:i.height,
-    descriptionurl:i.foreign_landing_url, source:'Openverse'
-  }))};
+function postURL(s){
+  return /^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel)\/[\w-]+/i.test(s);
 }
-function addHDPhotos(state, limit){
-  const existing = new Set(allImgs.map(i => photoKey(i.original || i.src)));
-  function rank(i){
-    return (existing.has(photoKey(i.url)) ? 0 : 4) + (termKey(i.title).replace(/_/g,' ').includes(termKey(state.q)) ? 2 : 0) + (i.height >= i.width ? 1 : 0);
+async function fetchArticles(){
+  const urls=[...new Set(storySources.map(s=>s.uri))].slice(0,9);
+  const rows=await Promise.allSettled(urls.map(async url=>{
+    const r=await getJSON('https://api.microlink.io/?url='+enc(url),13000);
+    const d=r.data;
+    if (r.status!=='success' || !d?.title) return null;
+    const link=/^https:\/\//i.test(d.url) ? d.url : url;
+    return {title:d.title,url:d.image?.url,description:d.description,descriptionurl:link,
+      source:postURL(link)?'Instagram':new URL(link).hostname.replace(/^www\./,''),
+      width:d.image?.width,height:d.image?.height,date:photoDate(d.date)};
+  }));
+  return rows.filter(r=>r.status==='fulfilled' && r.value).map(r=>r.value);
+}
+async function showCoverage(state){
+  if (!storySources.length) return;
+  const links=$('articleLinks');
+  const direct=storySources.filter(s=>postURL(s.uri) && state.story);
+  const seen=new Set();
+  function addLink(href,label,title,preview){
+    if (seen.has(href)) return;
+    seen.add(href);
+    const a=document.createElement('a'),small=document.createElement('small');
+    a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; a.title=title;
+    if (/^https:\/\//i.test(preview)){
+      const image=new Image(); image.alt=''; image.loading='lazy';
+      image.onerror=()=>image.remove(); image.src=proxy(preview)+'&w=160'; a.append(image);
+    }
+    small.textContent=label+' ↗'; a.append(small,title); links.append(a);
+    $('coverage').classList.remove('hidden');
   }
-  state.pending.sort((a,b) => rank(b)-rank(a));
-  while (state.pending.length && limit > 0){
-    const i = state.pending.shift();
-    if (!isHD(i.width,i.height) || !/^https:\/\//i.test(i.url) || /\b(logo|signature|icon|diagram|map|flag|seal|emblem|symbol)\b/i.test(i.title)) continue;
-    const key = photoKey(i.url);
-    if (state.seen.has(key)) continue;
-    state.seen.add(key);
-    limit--;
-    const thumb = /^https:\/\//i.test(i.thumburl) ? i.thumburl : proxy(i.url)+'&w=330';
-    const link = /^https:\/\//i.test(i.descriptionurl) ? i.descriptionurl : i.url;
-    const item = {thumb,src:i.url,fallback:proxy(i.url)+'&w=2560&h=2560&fit=inside&we'};
-    hdPhotos.push(item);
-    const tile = document.createElement('div');
-    tile.innerHTML = '<button type="button" class="hdPick" aria-pressed="false"><img loading="lazy"><span></span></button><a target="_blank" rel="noopener noreferrer"></a>';
-    const img = tile.querySelector('img'), button = tile.querySelector('button'), linkEl = tile.querySelector('a');
-    img.alt = i.title; button.title = i.title;
-    tile.querySelector('span').textContent = i.width+' × '+i.height;
-    linkEl.href = link; linkEl.textContent = i.source + ' ↗';
-    button.onclick = () => setPhoto(item.src, true, item.fallback, button);
-    img.onerror = () => {
-      const backup = proxy(i.url)+'&w=330';
-      if (img.src !== backup){ item.thumb = img.src = backup; return; }
-      if (state !== hdSearch) return;
-      tile.remove(); hdPhotos = hdPhotos.filter(x => x !== item);
-      if (!hdPhotos.length) $('hdStatus').textContent = 'Previews unavailable. Try the large image search below.';
-    };
-    img.src = thumb;
-    $('hdGrid').append(tile);
+  $('coverageLabel').textContent=direct.length ? 'Original posts & recent coverage' : 'Recent coverage · last 30 days';
+  for (const s of direct) addLink(s.uri,'Instagram','Open original post');
+  articleData ||= fetchArticles();
+  const articles=await articleData;
+  if (hdSearch!==state) return;
+  const cutoff=new Date(Date.now()-30*86400000).toISOString().slice(0,10);
+  for (const i of articles.sort((a,b)=>b.date.localeCompare(a.date))){
+    if (seen.size>=7 || !i.date || i.date<cutoff || i.date.length!==10) continue;
+    let filename='';
+    try{ filename=decodeURIComponent(new URL(i.url).pathname).split('/').pop(); }catch(_){}
+    const text=i.title+' '+String(i.description || '').slice(0,180)+' '+filename;
+    if (!matches(text,state.name) || !subjectKey(state.name).split(' ').some(w=>hasPhrase(words(i.title),w))) continue;
+    const valid=/^https:\/\//i.test(i.url) && !/logo|placeholder|default[-_]image/i.test(i.url);
+    addLink(i.descriptionurl,i.date+' · '+i.source,i.title,valid && !isHD(i.width,i.height) ? i.url : '');
+    if (valid && isHD(i.width,i.height)) appendPhoto(i,state,$('articlePhotos'));
   }
+}
+function subjectSearch(q){
+  const subject=hdSubjects.find(s=>words(s.name)===words(q));
+  const singlePerson=subject?.type==='person' && !words(q).includes(' ');
+  const lookup=singlePerson && matches(subject.query,q) ? cleanTerm(subject.query) : q;
+  const cat=subject?.commons && matches(subject.commons,q) ? cleanTerm(subject.commons) : '';
+  return {q,name:q,lookup,cat,singlePerson};
+}
+function byDate(items){
+  const series=new Set(),first=[],rest=[];
+  items.sort((a,b)=>b.date.localeCompare(a.date) || b.score-a.score || b.width*b.height-a.width*a.height);
+  for (const i of items){
+    const group=i.date || words(i.title).replace(/\d+/g,'').slice(0,32);
+    (series.has(group)?rest:first).push(i);
+    series.add(group);
+  }
+  return first.concat(rest);
+}
+async function relatedPhotos(state){
+  if (!state.story || hdSearch!==state) return;
+  const people=hdSubjects.filter(s=>s.type==='person' && words(s.name)!==words(state.q)).slice(0,3);
+  await Promise.allSettled(people.map(async person=>{
+    const config=subjectSearch(cleanTerm(person.name));
+    const data=await (config.cat ? hdCategory(config.cat,'') : hdCommons(config.lookup,0));
+    if (hdSearch!==state) return;
+    const hits=data.items.map(i=>({...i,score:photoScore(i,config)})).filter(i=>i.score && !state.seen.has(photoKey(i.url)));
+    if (!hits.length) return;
+    const heading=document.createElement('div'),grid=document.createElement('div');
+    heading.className='sec'; heading.textContent='General photos · '+config.name;
+    grid.className='photoGrid'; $('relatedGrid').append(heading,grid);
+    for (const i of byDate(hits).slice(0,6)) appendPhoto(i,state,grid);
+  }));
 }
 function searchHD(value){
-  const q = cleanTerm(value);
-  if (!q) return $('hdQuery').focus();
-  $('hdQuery').value = q;
-  hdPhotos = []; $('hdGrid').replaceChildren();
-  hdSearch = {q, commons:0, openverse:1, seen:new Set(), pending:[], busy:false};
-  markHDTerm();
-  $('hdLarge').href = gImg(q)+'&tbs=isz:l';
-  $('hdLarge').textContent = 'Find large images of '+q+' on Google ↗';
-  $('hdLarge').classList.remove('hidden');
-  moreHD();
+  const q=cleanTerm(value);
+  if (!subjectKey(q)) return $('hdQuery').focus();
+  const config=subjectSearch(q);
+  $('hdQuery').value=q;
+  hdPhotos=[]; allImgs=[];
+  for (const id of ['hdGrid','articlePhotos','articleLinks','relatedGrid']) $(id).replaceChildren();
+  $('coverage').classList.add('hidden');
+  const state=hdSearch={...config,story:words(q)===words(storyQuery),
+    commons:0,category:config.cat?'':null,openverse:1,seen:new Set(),pending:[],busy:false};
+  markHDTerm(); externalPhotos(config.lookup);
+  showCoverage(hdSearch);
+  moreHD().then(()=>relatedPhotos(state));
 }
 async function moreHD(){
-  const state = hdSearch;
+  const state=hdSearch;
   if (!state || state.busy) return;
-  state.busy = true;
+  state.busy=true;
   $('hdMore').classList.add('hidden');
-  $('hdStatus').textContent = 'Finding HD photos of '+state.q+'…';
-  const before = hdPhotos.length;
-  let failed = false;
-  if (!state.pending.length){
-    const sources = [['commons',hdCommons],['openverse',hdOpenverse]].filter(([key]) => state[key] != null);
-    await Promise.all(sources.map(async ([key,find]) => {
-      try {
-        const {items,next} = await find(state.q,state[key]);
-        if (hdSearch !== state) return;
-        state[key] = next;
-        state.pending.push(...items.filter(i => isHD(i.width,i.height) && !state.seen.has(photoKey(i.url))));
-        if (hdPhotos.length === before) addHDPhotos(state,6);
-      }catch(_){ failed = true; state[key] = null; }
+  $('hdStatus').textContent='Finding HD photos of '+state.q+'…';
+  const before=hdPhotos.length;
+  let failed=false;
+  const pageSize=18;
+  if (state.pending.length<pageSize){
+    const providers=[['commons',hdCommons],['category',hdCategory],['openverse',hdOpenverse]];
+    const results=await Promise.allSettled(providers.filter(([key])=>state[key]!=null).map(async ([key,find])=>{
+      try{
+        const {items,next}=await find(key==='category'?state.cat:state.lookup,state[key]);
+        state[key]=next;
+        return items;
+      }catch(e){state[key]=null;throw e;}
     }));
+    if (hdSearch!==state) return;
+    for (const r of results){
+      if (r.status==='rejected'){ failed=true; continue; }
+      for (const i of r.value){
+        const score=photoScore(i,state);
+        if (score && !state.seen.has(photoKey(i.url))) state.pending.push({...i,score});
+      }
+    }
   }
-  if (hdSearch !== state) return;
-  addHDPhotos(state,before+12-hdPhotos.length);
-  state.busy = false;
-  const more = state.pending.length || state.commons != null || state.openverse != null;
-  $('hdMore').classList.toggle('hidden', !more);
-  $('hdStatus').textContent = hdPhotos.length > before ? 'At least 1080 px on both sides. Tap a photo to use it.'
-    : failed ? 'Some sources were unavailable. Try again or search Google below.'
-    : 'No more HD matches on this page. Try another name or the links below.';
+  state.pending=byDate(state.pending);
+  const unique=new Set(state.seen);
+  state.pending=state.pending.filter(i=>{
+    const key=photoKey(i.url);
+    if (unique.has(key)) return false;
+    unique.add(key);return true;
+  });
+  for (const i of state.pending.splice(0,pageSize)) appendPhoto(i,state);
+  state.busy=false;
+  const more=state.pending.length || state.commons!=null || state.openverse!=null || state.category!=null;
+  $('hdMore').classList.toggle('hidden',!more);
+  $('hdStatus').textContent=hdPhotos.length>before ? 'HD matches · Dated photos first · Tap to use'
+    : before ? 'No more matching photos in this batch.'
+    : failed && !more ? 'No HD matches available. Try the recent searches above.'
+    : 'No exact HD matches. Try a person’s name or the recent searches above.';
 }
-$('hdForm').onsubmit = e => { e.preventDefault(); searchHD($('hdQuery').value); };
-$('hdMore').onclick = moreHD;
+$('hdForm').onsubmit=e=>{ e.preventDefault(); searchHD($('hdQuery').value); };
+$('hdMore').onclick=moreHD;
 
 // ---------- COLLAGE ----------
 const col = { items: [], layout: 0, tree: null, gap: 0, color: '#FFFFFF' };
@@ -1644,10 +1697,11 @@ function setTree(){
   const list = LAYOUTS[col.items.length];
   col.tree = list ? JSON.parse(JSON.stringify((list[col.layout] || list[0]).t)) : null;
 }
-async function addToCollage(src, cors, fallback, thumb){
+async function addToCollage(src, cors, fallback, thumb, checkHD = false){
   if (col.items.length >= 4) return toast('Maximum 4 photos');
   try{
     const img = await loadImg(src, cors, fallback);
+    if (checkHD && !isHD(img.naturalWidth,img.naturalHeight)) return toast('This file is below 1080 px. Choose another photo.');
     col.items.push({ img, s: 1, x: 0, y: 0, thumb: thumb || src });
     col.layout = 0; setTree(); refreshCollageUI();
   }catch(_){ toast('Could not load that image'); }
@@ -1660,11 +1714,11 @@ $('colFiles').onchange = async e => {
   e.target.value = '';
 };
 function buildColPicker(){
-  colWeb = [...(xData?.photos || []).map(u => ({ thumb: u, src: u, fallback: proxy(u) })), ...hdPhotos, ...allImgs];
+  colWeb = [...(xData?.photos || []).map(u => ({ thumb: u, src: u, fallback: proxy(u) })), ...allImgs, ...hdPhotos];
   $('colWebBox').classList.toggle('hidden', !colWeb.length);
   $('colWeb').innerHTML = colWeb.map((it, i) => `<img src="${esc(it.thumb)}" loading="lazy" data-i="${i}" alt="">`).join('');
   $('colWeb').querySelectorAll('img').forEach(img => {
-    img.onclick = () => { const it = colWeb[img.dataset.i]; addToCollage(it.src, true, it.fallback, it.thumb); };
+    img.onclick = () => { const it = colWeb[img.dataset.i]; addToCollage(it.src, true, it.fallback, it.thumb, it.hd); };
     img.onerror = () => img.remove();
   });
 }
@@ -2066,6 +2120,7 @@ function syncHeadlineFromNews(){
   setHeadline(t, true);
 }
 $('news').addEventListener('input', syncHeadlineFromNews);
+for (const id of ['news','context']) $(id).addEventListener('input',resetHD);
 
 
 // ---------- In-app confirm ----------
@@ -2096,8 +2151,7 @@ function doNewPost(){
     hide('optBox'); html('headlineOptions');
     const tOn = $('titleOn'); if (tOn) tOn.checked = false; hide('titleBox');
     hide('sourcesBox'); html('sources');
-    hide('suggestBox'); html('imgGroups'); html('imgLinks');
-    ++photoRequest; ++suggestionGeneration; resetHD();
+    ++photoRequest; resetHD();
     allImgs = []; photo = null; ph = { s: 1, x: 0, y: 0 };
     col.items = []; col.tree = null; col.layout = 0; col.gap = 0; col.color = '#FFFFFF';
   }catch(e){ console.warn('newPost:', e); }
