@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<title>Update Machi Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--surface:#11141a;--surface-2:#171b23;--line:#20252f;--line-2:#2b313d;
+  --text:#e8eaef;--muted:#8b93a3;--dim:#5f6878;--accent:#f5c518;--ink:#141414;
+  --red:#f87171;--green:#34d399;--radius:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+svg{width:18px;height:18px;flex-shrink:0}
+button{font-family:inherit}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:rgba(10,12,16,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--ink);font:800 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center;letter-spacing:-.03em}
+.brand b{font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand small{color:var(--muted);font-size:12px;font-weight:500;margin-left:6px}
+.hbtns{display:flex;gap:8px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);cursor:pointer;touch-action:manipulation;transition:background .15s}
+.ibtn:active{background:var(--line-2)}
+.ibtn.primary{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+
+main{max-width:560px;margin:0 auto;padding:0 14px 120px}
+
+/* Stage */
+.stage{position:sticky;top:60px;z-index:15;background:var(--bg);margin:0 -14px 12px;padding:12px 14px 0;border-bottom:1px solid var(--line)}
+.stage canvas{display:block;margin:0 auto;width:min(100%,calc(40vh * .8));height:auto;border-radius:10px;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.stage.small canvas{width:min(100%,calc(24vh * .8))}
+.toolbar{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px}
+.tsep{width:1px;height:24px;background:var(--line-2);margin:0 4px}
+.gesture-hint{text-align:center;font-size:11px;color:var(--dim);margin-top:6px;letter-spacing:.01em}
+.tabs{display:flex;margin-top:8px}
+.tabs button{flex:1;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:11px;font-weight:600;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;touch-action:manipulation}
+.tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{display:none}
+.panel.active{display:block}
+
+/* Cards & fields */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.sec{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.sec:first-child{margin-top:0}
+textarea,input[type=text],input[type=password],input[type=url],select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:11px 12px;font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,197,24,.12)}
+textarea{resize:vertical;min-height:96px;line-height:1.5}
+select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b93a3' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.field-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.field-row>label:first-child,.field-row>span:first-child{font-size:14px;color:var(--text)}
+.field-row select{max-width:62%;padding-top:8px;padding-bottom:8px;font-size:13px}
+.inline{display:flex;gap:8px}
+.hint{font-size:12px;color:var(--dim);margin:8px 0 0}
+.status{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px;min-height:18px}
+.status.err{color:var(--red)}
+.status.ok{color:var(--green)}
+
+/* Buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 14px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;touch-action:manipulation;border:1px solid transparent;transition:opacity .15s}
+.btn-primary{background:var(--accent);color:var(--ink)}
+.btn-secondary{background:var(--surface-2);color:var(--text);border-color:var(--line-2)}
+.btn-sm{width:auto;padding:0 16px;font-size:13.5px}
+.btn:disabled{opacity:.6}
+.row{display:flex;gap:10px;margin-top:12px}
+.row .btn{flex:1}
+.stack>*+*{margin-top:8px}
+
+/* Segmented */
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;padding:7px 12px;border-radius:7px;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.active{background:var(--accent);color:var(--ink)}
+.seg.icons button{padding:6px 10px}
+.seg.full{width:100%}
+.seg.full button{flex:1}
+
+/* Switch */
+.switch{position:relative;width:42px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--line-2);border-radius:24px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:var(--accent)}
+.switch input:checked+.slider:before{transform:translateX(18px)}
+
+/* Chips */
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{text-align:left;background:var(--bg);border:1px solid var(--line-2);color:var(--text);border-radius:10px;padding:11px 12px;font-size:13.5px;font-weight:500;cursor:pointer;line-height:1.45;white-space:pre-wrap}
+.chip.active{border-color:var(--accent);background:rgba(245,197,24,.06)}
+.chip b{color:var(--accent);font-weight:700}
+.optgroup{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:10px 0 0}
+
+/* Steppers */
+.stepper,.color-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.stepper span,.color-row span{font-size:14px}
+.ctrl{display:flex;align-items:center;gap:6px}
+.ctrl button{width:40px;height:36px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);font-size:15px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ctrl button:active{background:var(--line-2)}
+.ctrl output{min-width:52px;text-align:center;font-size:14px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);padding:3px}
+
+/* X preview */
+.xbox{background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:12px;margin-top:12px}
+.xbox .who{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.xbox .txt{font-size:13.5px;line-height:1.5;margin-bottom:10px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:2px solid transparent;cursor:pointer;background:var(--surface-2)}
+.grid img.active{border-color:var(--accent)}
+
+/* Image groups */
+.sgroup{margin-top:16px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;margin-bottom:8px;gap:8px}
+.shead a{font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--line-2);padding:4px 10px;border-radius:8px;flex-shrink:0}
+.badge{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border:1px solid var(--line-2);border-radius:5px;padding:2px 6px;margin-right:8px;vertical-align:1px}
+.hrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hrow::-webkit-scrollbar{display:none}
+.hrow img{width:96px;height:96px;flex-shrink:0;object-fit:cover;border-radius:8px;border:2px solid transparent;background:var(--surface-2);cursor:pointer}
+.hrow img.active{border-color:var(--accent)}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.qrow span{font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qbtns{display:flex;gap:6px}
+.qbtns a{font-size:12px;color:var(--text);text-decoration:none;border:1px solid var(--line-2);border-radius:8px;padding:5px 9px;background:var(--surface-2)}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a,.links button{font-size:12.5px;color:var(--text);text-decoration:none;background:var(--surface-2);border:1px solid var(--line-2);padding:6px 11px;border-radius:8px;cursor:pointer}
+.links button.active{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+
+/* Modals */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal.full{align-items:stretch}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:18px 16px 28px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
+.modal.full .sheet{border-radius:0;max-height:none;height:100%;padding-top:12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet-head h3{margin:0;font-size:16px;font-weight:700}
+#colCanvas{display:block;margin:0 auto;border-radius:8px;background:#000;touch-action:none;max-width:100%;height:auto}
+.cthumbs{display:flex;gap:10px;overflow-x:auto;min-height:20px}
+.cthumb{position:relative;flex-shrink:0;width:72px}
+.cthumb img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.cthumb .num{position:absolute;top:4px;left:4px;background:var(--accent);color:var(--ink);font-size:10.5px;font-weight:700;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center}
+.cthumb .acts{display:flex;gap:4px;margin-top:4px}
+.cthumb .acts button{flex:1;background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);border-radius:6px;font-size:11px;padding:4px 0}
+
+.spinner{width:15px;height:15px;border:2px solid rgba(0,0,0,.25);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);padding:11px 16px;border-radius:10px;font-size:13.5px;z-index:60;transition:.3s;max-width:90%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+.editor{min-height:124px;max-height:240px;overflow:auto;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:11px 12px;font:15px/1.55 Inter,sans-serif;color:var(--text);white-space:pre-wrap;word-break:break-word;outline:none;transition:border-color .15s,box-shadow .15s}
+.editor:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,197,24,.12)}
+.editor:empty:before{content:attr(data-placeholder);color:var(--dim)}
+.editor .hl{color:var(--hl,#FFE01B);font-weight:700}
+.ed-tools{display:flex;gap:8px;margin-bottom:8px;align-items:center;justify-content:space-between}
+.ed-tools .btn{height:36px}
+.ed-wrap{position:relative}
+.editor.hlmode{cursor:pointer;user-select:none;-webkit-user-select:none}
+.editor .w{border-radius:4px;transition:background .12s}
+.editor.hlmode .w:active{background:rgba(255,255,255,.08)}
+.editor .w.sel{background:rgba(245,197,24,.16);box-shadow:0 0 0 2px rgba(245,197,24,.4)}
+.hlpop{position:absolute;z-index:5;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap}
+.hlpop button{border:none;border-radius:7px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;touch-action:manipulation;background:var(--accent);color:var(--ink)}
+.hlpop button.off{background:var(--surface);color:var(--text);border:1px solid var(--line-2)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><div class="mark">UM</div><div><b>Update Machi</b><small>Studio</small></div></div>
+  <div class="hbtns">
+    <button class="ibtn" onclick="newPost()" title="New post" data-icon="refresh"></button>
+    <button class="ibtn" onclick="openSettings()" title="Settings" data-icon="settings"></button>
+  </div>
+</header>
+
+<main>
+  <!-- STAGE -->
+  <div class="stage" id="stage">
+    <canvas id="c" width="1080" height="1350"></canvas>
+    <div class="toolbar">
+      <div class="seg icons">
+        <button id="modeLock" onclick="setMode('lock')" data-icon="lock" title="Lock"></button>
+        <button id="modePhoto" onclick="setMode('photo')" data-icon="image" title="Edit photo"></button>
+        <button id="modeText" onclick="setMode('text')" data-icon="type" title="Edit text"></button>
+      </div>
+      <div class="tsep"></div>
+      <button class="ibtn" onclick="resetCurrent()" data-icon="undo" title="Reset"></button>
+      <button class="ibtn" onclick="toggleStage()" data-icon="resize" title="Resize preview"></button>
+      <button class="ibtn" onclick="downloadImage()" data-icon="download" title="Save"></button>
+      <button class="ibtn primary" onclick="shareImage()" data-icon="share" title="Share"></button>
+    </div>
+    <div class="gesture-hint" id="gestureHint"></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="news" class="active" data-icon="news"><span>News</span></button>
+      <button data-tab="text" data-icon="type"><span>Text</span></button>
+      <button data-tab="style" data-icon="sliders"><span>Style</span></button>
+      <button data-tab="photo" data-icon="image"><span>Photo</span></button>
+      <button data-tab="caption" data-icon="file"><span>Caption</span></button>
+    </nav>
+  </div>
+
+  <!-- NEWS -->
+  <section class="card panel active" data-panel="news">
+    <div class="seg full">
+      <button id="srcText" class="active" onclick="setSource('text')">Paste text</button>
+      <button id="srcX" onclick="setSource('x')">X post link</button>
+    </div>
+    <div id="xArea" class="hidden">
+      <div class="sec" style="margin-top:16px">Post link</div>
+      <div class="inline">
+        <input type="url" id="xUrl" placeholder="https://x.com/user/status/…">
+        <button class="btn btn-primary btn-sm" onclick="fetchTweet()">Fetch</button>
+      </div>
+      <div id="xStatus" class="status"></div>
+      <div id="xPreview" class="xbox hidden">
+        <div class="who" id="xWho"></div>
+        <div class="txt" id="xText"></div>
+        <div class="grid" id="xImgs"></div>
+        <p class="hint">Tap an image to use it.</p>
+      </div>
+    </div>
+    <div class="sec" id="newsLabel" style="margin-top:16px">News text</div>
+    <textarea id="news" placeholder="Paste short news text…"></textarea>
+    <div class="sec">Extra context <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim)">optional</span></div>
+    <textarea id="context" style="min-height:70px" placeholder="e.g. India vs Australia, 2nd ODI, Perth. Catch to dismiss Steve Smith off Bumrah."></textarea>
+    <div class="field-row"><label for="modelSel">Model</label><select id="modelSel"></select></div>
+    <div class="field-row hidden" id="keyRow">
+      <span>API key</span>
+      <div class="seg">
+        <button data-key="0" onclick="setActiveKey(0)">Key 1</button>
+        <button data-key="1" onclick="setActiveKey(1)">Key 2</button>
+      </div>
+    </div>
+    <div class="field-row" style="border-bottom:none">
+      <span>Web search for context</span>
+      <label class="switch"><input type="checkbox" id="useSearch" checked><span class="slider"></span></label>
+    </div>
+    <button class="btn btn-primary" id="genBtn" onclick="generate('full')" style="margin-top:6px"></button>
+    <button class="btn btn-secondary" id="capBtn" onclick="generate('caption')" style="margin-top:8px"></button>
+    <button class="btn btn-secondary hidden" id="cancelBtn" onclick="cancelGen()" style="margin-top:8px">Cancel</button>
+    <div id="status" class="status"></div>
+  </section>
+
+  <!-- TEXT -->
+  <section class="card panel" data-panel="text">
+    <div id="optBox" class="hidden">
+      <div class="sec">Image captions</div>
+      <div id="headlineOptions" class="chips"></div>
+    </div>
+    <div class="sec">Headline</div>
+    <div class="ed-tools">
+      <div class="seg" id="edModeSeg">
+        <button data-m="hl" class="active" onclick="setEdMode('hl')">Tap to highlight</button>
+        <button data-m="edit" onclick="setEdMode('edit')">Edit text</button>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="clearHighlights()">Clear</button>
+    </div>
+    <div class="ed-wrap" id="edWrap">
+      <div id="headlineEd" class="editor hlmode" spellcheck="false" data-placeholder="Paste news in the News tab, or tap Edit text to type…"></div>
+      <div id="hlPop" class="hlpop hidden"><button id="hlPopBtn"></button></div>
+    </div>
+    <textarea id="headline" class="hidden"></textarea>
+    <p class="hint" id="edHint">Tap any word to highlight or remove the highlight.</p>
+    <div class="field-row" style="margin-top:6px">
+      <span>Headlines title</span>
+      <label class="switch"><input type="checkbox" id="titleOn" autocomplete="off"><span class="slider"></span></label>
+    </div>
+    <div id="titleBox" class="hidden" style="margin-top:10px">
+      <input type="text" id="titleText" placeholder="e.g. BREAKING / FLOOD ALERT / BOX OFFICE" autocomplete="off">
+      <div id="titleSteppers" style="margin-top:4px"></div>
+    </div>
+  </section>
+
+  <!-- STYLE -->
+  <section class="card panel" data-panel="style">
+    <div class="sec">Alignment</div>
+    <div class="seg full">
+      <button data-align="left" onclick="setAlign('left')">Left</button>
+      <button data-align="center" onclick="setAlign('center')">Center</button>
+      <button data-align="right" onclick="setAlign('right')">Right</button>
+    </div>
+    <div class="sec">Typography &amp; position</div>
+    <div id="steppers"></div>
+    <div class="color-row" style="border-bottom:none"><span>Highlight color</span><input type="color" id="hlColor"></div>
+    <button class="btn btn-secondary" onclick="resetText()" style="margin-top:12px" data-icon="undo"><span>Reset to default</span></button>
+    <p class="hint">Tap for small steps, hold for faster changes. Saved automatically.</p>
+  </section>
+
+  <!-- PHOTO -->
+  <section class="card panel" data-panel="photo">
+    <div class="stack">
+      <label class="btn btn-secondary" for="photoFile" data-icon="upload"><span>Upload photo</span></label>
+      <button class="btn btn-secondary" onclick="openCollage()" data-icon="grid"><span>Make a collage</span></button>
+    </div>
+    <input type="file" id="photoFile" accept="image/*" hidden>
+    <div id="suggestBox" class="hidden">
+      <div class="sec" style="margin-top:20px">Suggested images</div>
+      <div id="imgGroups"></div>
+      <div class="sec" style="margin-top:22px">Search the web</div>
+      <div id="imgLinks"></div>
+      <p class="hint">Long-press an image in Google or X to save it, then use Upload photo.</p>
+    </div>
+  </section>
+
+  <!-- CAPTION -->
+  <section class="card panel" data-panel="caption">
+    <div class="sec">Caption</div>
+    <textarea id="caption" style="min-height:260px" placeholder="Caption will appear here…"></textarea>
+    <button class="btn btn-primary" onclick="copyCaption()" style="margin-top:12px" data-icon="copy"><span>Copy caption</span></button>
+    <div id="sourcesBox" class="hidden">
+      <div class="sec" style="margin-top:20px">Sources · verify before posting</div>
+      <div id="sources" class="links"></div>
+    </div>
+  </section>
+</main>
+
+<!-- SETTINGS -->
+<div id="settings" class="modal hidden" onclick="if(event.target===this)closeSettings()">
+  <div class="sheet">
+    <div class="sheet-head"><h3>Settings</h3><button class="ibtn" onclick="closeSettings()" data-icon="x"></button></div>
+    <div class="sec">Gemini API key 1</div>
+    <input type="password" id="apiKey1" placeholder="Paste key 1">
+    <div class="sec">Gemini API key 2 (backup)</div>
+    <input type="password" id="apiKey2" placeholder="Paste key 2 (optional)">
+    <p class="hint">If a key hits its limit, the other key is used automatically.</p>
+    <div class="field-row" style="margin-top:8px">
+      <span>Fallback to other models</span>
+      <label class="switch"><input type="checkbox" id="fallbackOn"><span class="slider"></span></label>
+    </div>
+    <div class="field-row">
+      <span>Download quality</span>
+      <div class="seg" id="expSeg">
+        <button data-exp="2">High</button>
+        <button data-exp="1">Standard</button>
+      </div>
+    </div>
+    <button class="btn btn-secondary" onclick="refreshModelSelect(true)" style="margin-top:14px" data-icon="refresh"><span>Reload model list</span></button>
+    <div class="sec">Template</div>
+    <div class="field-row" style="padding-top:0">
+      <span id="tplStatus">Using GitHub template</span>
+      <button class="btn btn-secondary btn-sm hidden" id="tplResetBtn" style="height:34px" onclick="useOriginalTemplate()">Use original</button>
+    </div>
+    <input type="file" id="tplFile" accept="image/*" style="margin-top:10px">
+    <p class="hint">An uploaded template applies to this phone only. "Use original" goes back to template.png from GitHub.</p>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="closeSettings()">Close</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- COLLAGE -->
+<div id="collage" class="modal full hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h3>Collage</h3><button class="ibtn" onclick="closeCollage()" data-icon="x"></button></div>
+    <canvas id="colCanvas" width="2160" height="1860"></canvas>
+    <p class="hint" style="text-align:center">Drag white handles to resize boxes · drag or pinch inside a box to adjust its photo</p>
+
+    <div class="sec">Photos · max 4</div>
+    <div id="colThumbs" class="cthumbs"></div>
+    <label class="btn btn-secondary" for="colFiles" style="margin-top:10px" data-icon="upload"><span>Add photos from phone</span></label>
+    <input type="file" id="colFiles" accept="image/*" multiple hidden>
+
+    <div id="colWebBox" class="hidden">
+      <div class="sec">Tap to add from suggestions</div>
+      <div id="colWeb" class="hrow"></div>
+    </div>
+
+    <div class="sec">Layout <button class="links" style="all:unset;color:var(--muted);font-size:11px;cursor:pointer" onclick="resetColSizes()">RESET SIZES</button></div>
+    <div id="colLayouts" class="links"></div>
+
+    <div class="stepper" style="margin-top:10px"><span>Gap</span>
+      <div class="ctrl"><button id="gapDec">−</button><output id="v_gap"></output><button id="gapInc">+</button></div>
+    </div>
+    <div class="color-row" style="border-bottom:none"><span>Gap color</span>
+      <div class="links" id="colColors">
+        <button data-color="#FFFFFF">White</button>
+        <button data-color="#C9A56A">Gold</button>
+        <button data-color="#000000">Black</button>
+        <button data-color="#0B1220">Navy</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="closeCollage()">Close</button>
+      <button class="btn btn-primary" onclick="useCollage()">Use collage</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirmBox" class="modal hidden" onclick="if(event.target===this)closeConfirm()">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="cfTitle"></h3></div>
+    <p id="cfText" style="margin:0;color:var(--muted);font-size:13.5px"></p>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-primary" id="cfOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="dlBox" class="modal hidden" onclick="if(event.target===this)closeDl()">
+  <div class="sheet">
+    <div class="sheet-head"><h3>Image ready</h3><button class="ibtn" onclick="closeDl()" data-icon="x"></button></div>
+    <img id="dlImg" alt="" style="display:block;width:min(100%,240px);margin:0 auto;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45)">
+    <p class="hint" id="dlInfo" style="text-align:center;margin-top:10px"></p>
+    <a id="dlLink" class="btn btn-primary" style="margin-top:12px;text-decoration:none" download>Download</a>
+    <p class="hint" style="text-align:center">If it doesn't start, long-press the image above and choose "Download image".</p>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ===================== CONFIG =====================
+const W = 1080, H = 1350;
+const MARGIN = 60;                    // left/right guide margin (px)
+const SNAP = 16;                      // snap distance (px)
+
+// COLORS — change these values
+const HIGHLIGHT_COLOR = '#FFE01B';    // yellow highlight words
+const WHITE = '#FFFFFF';              // normal text
+const SANDAL = '#F2D3A0';             // "Headlines" title text
+
+const DEFAULT_TS = { cx: 540, cy: 1120, size: 34, titleSize: 46, width: 930, lh: 1.30, align: 'center', hl: HIGHLIGHT_COLOR };
+const TS_KEY = 'textStyle_v4';
+const JPEG_QUALITY = 0.95;            // download quality (0.0 - 1.0)
+const COL_SCALE = 2;                  // collage resolution multiplier
+const STEPS = {
+  size:      { label: 'Text size',    step: 1,    min: 16,  max: 140,  dec: '−', inc: '+', fmt: v => Math.round(v) },
+  titleSize: { label: 'Title size',   step: 1,    min: 20,  max: 120,  dec: '−', inc: '+', fmt: v => Math.round(v) },
+  cy:        { label: 'Up / Down',    step: 5,    min: 0,   max: H,    dec: '▲', inc: '▼', fmt: v => Math.round(v) },
+  cx:        { label: 'Left / Right', step: 5,    min: 0,   max: W,    dec: '◀', inc: '▶', fmt: v => Math.round(v) },
+  width:     { label: 'Text width',   step: 10,   min: 300, max: 1060, dec: '−', inc: '+', fmt: v => Math.round(v) },
+  lh:        { label: 'Line spacing', step: 0.05, min: 1,   max: 2.2,  dec: '−', inc: '+', fmt: v => v.toFixed(2) }
+};
+// Collage layouts as split trees: S(direction, ratio, first, second)
+const S = (dir, r, a, b) => ({ dir, r, a, b });
+const LAYOUTS = {
+  2: [ { n: 'Side by side', t: S('v', .5, 0, 1) },
+       { n: 'Top / Bottom', t: S('h', .5, 0, 1) } ],
+  3: [ { n: 'Big left',  t: S('v', .55, 0, S('h', .5, 1, 2)) },
+       { n: 'Big right', t: S('v', .45, S('h', .5, 0, 1), 2) },
+       { n: 'Big top',   t: S('h', .55, 0, S('v', .5, 1, 2)) },
+       { n: 'Columns',   t: S('v', 1/3, 0, S('v', .5, 1, 2)) },
+       { n: 'Rows',      t: S('h', 1/3, 0, S('h', .5, 1, 2)) } ],
+  4: [ { n: 'Grid',      t: S('h', .5, S('v', .5, 0, 1), S('v', .5, 2, 3)) },
+       { n: 'Big left',  t: S('v', .6, 0, S('h', 1/3, 1, S('h', .5, 2, 3))) },
+       { n: 'Big top',   t: S('h', .6, 0, S('v', 1/3, 1, S('v', .5, 2, 3))) },
+       { n: 'Columns',   t: S('v', .25, 0, S('v', 1/3, 1, S('v', .5, 2, 3))) } ]
+};
+const TYPE_LABEL = { person: 'Person', place: 'Place', object: 'Object', organisation: 'Org', organization: 'Org', event: 'Event', news: 'News' };
+const ICONS = {
+  refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  undo: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+  resize: '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>',
+  news: '<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>',
+  upload: '<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',
+  grid: '<rect x="3" y="3" width="8" height="18" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+  sparkles: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>'
+};
+// ==================================================
+
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+let ctx = canvas.getContext('2d');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc = encodeURIComponent;
+const proxy = u => 'https://wsrv.nl/?url=' + enc(u);
+const gImg = q => 'https://www.google.com/search?tbm=isch&q=' + enc(q);
+const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+function loadTS(){
+  const saved = localStorage.getItem(TS_KEY);
+  if (saved) return Object.assign({}, DEFAULT_TS, JSON.parse(saved));
+  const old = JSON.parse(localStorage.getItem('textStyle_v3') || '{}');
+  delete old.titleSize; delete old.hl;
+  return Object.assign({}, DEFAULT_TS, old);
+}
+
+let overlay = null, box = null, photo = null;
+let ph = { s: 1, x: 0, y: 0 };
+let ts = loadTS();
+let mode = 'lock', exporting = false, lastTextBox = null, guides = [];
+let ctrl = null, cancelled = false, timerInt = null, t0 = 0, curLabel = '';
+let allImgs = [], newsSrc = 'text', xData = null;
+
+// ---------- UI helpers ----------
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function setStatus(msg, type){ const s = $('status'); s.textContent = msg; s.className = 'status' + (type ? ' ' + type : ''); }
+function setLabel(l){ curLabel = l; setStatus(`${l} · ${Math.round((Date.now() - t0) / 1000)}s`); }
+let busyKind = 'full';
+function setBusy(b){
+  $('genBtn').disabled = b; $('capBtn').disabled = b;
+  $('genBtn').innerHTML = (b && busyKind === 'full')
+    ? '<span class="spinner"></span> Generating…'
+    : svg('sparkles') + ' Generate all';
+  $('capBtn').innerHTML = (b && busyKind === 'caption')
+    ? '<span class="spinner" style="border-color:rgba(255,255,255,.25);border-top-color:#fff"></span> Writing caption…'
+    : svg('file') + ' Generate only caption';
+  $('cancelBtn').classList.toggle('hidden', !b);
+  clearInterval(timerInt);
+  if (b){ t0 = Date.now(); timerInt = setInterval(() => setLabel(curLabel), 1000); }
+}
+function setMode(m){
+  mode = m;
+  ['Lock', 'Photo', 'Text'].forEach(n => $('mode' + n).classList.toggle('active', m === n.toLowerCase()));
+  canvas.style.touchAction = m === 'lock' ? 'auto' : 'none';
+  $('gestureHint').textContent = {
+    lock: 'Locked · swipe freely to scroll',
+    photo: 'Photo · drag to move · pinch to zoom',
+    text: 'Text · drag to move · pinch to resize'
+  }[m];
+  render();
+}
+function toggleStage(){ $('stage').classList.toggle('small'); }
+function resetCurrent(){
+  if (mode === 'photo'){ ph = { s: 1, x: 0, y: 0 }; render(); toast('Photo position reset'); }
+  else if (mode === 'text') resetText();
+  else toast('Select Photo or Text mode first');
+}
+function switchTab(name){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+function setSource(s){
+  newsSrc = s;
+  $('srcText').classList.toggle('active', s === 'text');
+  $('srcX').classList.toggle('active', s === 'x');
+  $('xArea').classList.toggle('hidden', s !== 'x');
+  $('newsLabel').textContent = s === 'x' ? 'Post text (editable)' : 'News text';
+}
+function attachHold(btn, fn){
+  let hold = null, rep = null, repeated = false;
+  const stop = () => { clearTimeout(hold); clearInterval(rep); };
+  btn.addEventListener('pointerdown', () => { repeated = false; hold = setTimeout(() => { repeated = true; rep = setInterval(fn, 70); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('click', () => { if (!repeated) fn(); repeated = false; });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+// ---------- API keys & models ----------
+function getKeys(){ return [localStorage.getItem('gkey') || '', localStorage.getItem('gkey2') || '']; }
+function activeKey(){ return +(localStorage.getItem('gActive') || 0); }
+function setActiveKey(i){
+  if (!getKeys()[i]) return toast(`Key ${i + 1} is empty. Add it in Settings.`);
+  localStorage.setItem('gActive', i); updateKeySwitch(); toast(`Using Key ${i + 1}`);
+}
+function updateKeySwitch(){
+  const k = getKeys();
+  $('keyRow').classList.toggle('hidden', !(k[0] && k[1]));
+  document.querySelectorAll('[data-key]').forEach(b => b.classList.toggle('active', +b.dataset.key === activeKey()));
+}
+function keyOrder(){
+  const k = getKeys(), a = activeKey();
+  return [a, 1 - a].filter(i => k[i]).map(i => ({ i, k: k[i] }));
+}
+async function getModels(key){
+  const cached = JSON.parse(localStorage.getItem('gmodels') || 'null');
+  if (cached && cached.list.length && Date.now() - cached.t < 86400000) return cached.list;
+  const d = await (await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${key}`)).json();
+  if (d.error) throw new Error(d.error.message);
+  const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+  const list = (d.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => m.name.replace('models/', ''))
+    .filter(n => /^gemini-/.test(n) && !/image|tts|audio|live|embed/.test(n))
+    .sort((a, b) => (/flash/.test(b) - /flash/.test(a)) || (/lite/.test(a) - /lite/.test(b)) || (ver(b) - ver(a)) || (/preview|exp/.test(a) - /preview|exp/.test(b)));
+  localStorage.setItem('gmodels', JSON.stringify({ t: Date.now(), list }));
+  return list;
+}
+async function refreshModelSelect(force){
+  const sel = $('modelSel'), chosen = localStorage.getItem('gmodel') || '';
+  const k = keyOrder()[0];
+  let list = [];
+  if (k){
+    if (force) localStorage.removeItem('gmodels');
+    try { list = await getModels(k.k); if (force) toast(`${list.length} models loaded`); }
+    catch(e){ if (force) toast('Could not load models: ' + e.message); }
+  }
+  if (chosen && !list.includes(chosen)) list = [chosen, ...list];
+  sel.innerHTML = '<option value="">Auto (best available)</option>' + list.map(n => `<option value="${n}">${n}</option>`).join('');
+  sel.value = chosen;
+}
+$('modelSel').addEventListener('change', () => {
+  localStorage.setItem('gmodel', $('modelSel').value);
+  toast($('modelSel').value ? `Model: ${$('modelSel').value}` : 'Model: Auto');
+});
+
+// ---------- Settings ----------
+function openSettings(){
+  const k = getKeys();
+  $('apiKey1').value = k[0]; $('apiKey2').value = k[1];
+  $('fallbackOn').checked = localStorage.getItem('gFallback') === '1';
+  syncExpSeg();
+  $('settings').classList.remove('hidden');
+}
+function closeSettings(){ $('settings').classList.add('hidden'); }
+function saveSettings(){
+  localStorage.setItem('gkey', $('apiKey1').value.trim());
+  localStorage.setItem('gkey2', $('apiKey2').value.trim());
+  localStorage.setItem('gFallback', $('fallbackOn').checked ? '1' : '0');
+  if (!getKeys()[activeKey()]) localStorage.setItem('gActive', getKeys()[0] ? 0 : 1);
+  updateKeySwitch(); refreshModelSelect(); closeSettings(); toast('Settings saved');
+}
+function syncExpSeg(){
+  const v = localStorage.getItem('exportScale') || '2';
+  document.querySelectorAll('#expSeg button').forEach(b => b.classList.toggle('active', b.dataset.exp === v));
+}
+document.querySelectorAll('#expSeg button').forEach(b => b.onclick = () => { localStorage.setItem('exportScale', b.dataset.exp); syncExpSeg(); });
+
+// ---------- Template ----------
+function loadTemplate(src){
+  const img = new Image();
+  img.onload = () => { processTemplate(img); render(); updateTplStatus(); };
+  img.onerror = () => toast('Template image not found');
+  img.src = src;
+}
+function updateTplStatus(){
+  const custom = !!localStorage.getItem('tpl');
+  $('tplStatus').textContent = custom ? 'Using uploaded template' : 'Using GitHub template';
+  $('tplResetBtn').classList.toggle('hidden', !custom);
+}
+function useOriginalTemplate(){
+  localStorage.removeItem('tpl');
+  $('tplFile').value = '';
+  loadTemplate('template.png?v=' + Date.now());   // ?v= skips the browser's old cached copy
+  toast('Original template restored');
+}
+function processTemplate(img){
+  const off = document.createElement('canvas'); off.width = W; off.height = H;
+  const o = off.getContext('2d'); o.drawImage(img, 0, 0, W, H);
+  const d = o.getImageData(0, 0, W, H), p = d.data;
+  let minX = W, minY = H, maxX = 0, maxY = 0;
+  for (let i = 0; i < p.length; i += 4){
+    const r = p[i], g2 = p[i+1], b = p[i+2], k = g2 - Math.max(r, b);
+    if (k > 60){
+      p[i+3] = k > 120 ? 0 : Math.round(255 * (1 - (k - 60) / 60));
+      p[i+1] = Math.max(r, b);
+      if (k > 120){
+        const x = (i / 4) % W, y = Math.floor(i / 4 / W);
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+  }
+  o.putImageData(d, 0, 0);
+  overlay = off;
+  box = maxX > minX ? { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 } : { x: 0, y: 0, w: W, h: 930 };
+}
+$('tplFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { localStorage.setItem('tpl', r.result); } catch(_){ toast('Template too big to save permanently'); } loadTemplate(r.result); };
+  r.readAsDataURL(f);
+};
+
+// ---------- Photo ----------
+function setPhoto(src, cors, fallback){
+  const img = new Image();
+  if (cors) img.crossOrigin = 'anonymous';
+  img.onload = () => { photo = img; ph = { s: 1, x: 0, y: 0 }; render(); toast('Photo applied · use Photo mode to adjust'); };
+  img.onerror = () => fallback ? setPhoto(fallback, true) : toast('Could not load image. Save it and upload instead.');
+  img.src = src;
+}
+$('photoFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  document.querySelectorAll('.hrow img, .grid img').forEach(x => x.classList.remove('active'));
+  setPhoto(URL.createObjectURL(f), false);
+  e.target.value = '';
+};
+function photoDims(){
+  const cover = Math.max(box.w / photo.width, box.h / photo.height);
+  return { dw: photo.width * cover * ph.s, dh: photo.height * cover * ph.s, bcx: box.x + box.w / 2, bcy: box.y + box.h / 2 };
+}
+
+// ---------- Steppers ----------
+function buildSteppers(containerId, keys){
+  $(containerId).innerHTML = keys.map(k => { const s = STEPS[k]; return `
+    <div class="stepper"><span>${s.label}</span>
+      <div class="ctrl">
+        <button data-k="${k}" data-d="-1">${s.dec}</button>
+        <output id="v_${k}"></output>
+        <button data-k="${k}" data-d="1">${s.inc}</button>
+      </div>
+    </div>`; }).join('');
+  $(containerId).querySelectorAll('.ctrl button').forEach(btn => attachHold(btn, () => bump(btn.dataset.k, +btn.dataset.d)));
+}
+function bump(k, d){
+  const s = STEPS[k];
+  ts[k] = clamp(Math.round((ts[k] + d * s.step) * 100) / 100, s.min, s.max);
+  saveTS(); syncSteppers(); scheduleRender();
+}
+function syncSteppers(){
+  for (const k in STEPS){ const el = $('v_' + k); if (el) el.textContent = STEPS[k].fmt(ts[k]); }
+  document.querySelectorAll('[data-align]').forEach(b => b.classList.toggle('active', b.dataset.align === ts.align));
+  $('hlColor').value = ts.hl;
+}
+function saveTS(){ localStorage.setItem(TS_KEY, JSON.stringify(ts)); }
+function setAlign(a){ ts.align = a; saveTS(); syncSteppers(); render(); }
+function resetText(){ ts = Object.assign({}, DEFAULT_TS); saveTS(); syncSteppers(); render(); toast('Text style reset'); }
+$('hlColor').addEventListener('input', () => { ts.hl = $('hlColor').value; saveTS(); scheduleRender(); });
+
+$('headline').addEventListener('input', () => scheduleRender());
+$('headline').addEventListener('keydown', e => {
+  if (e.key === 'Tab'){ e.preventDefault(); const t = e.target; t.setRangeText('\t', t.selectionStart, t.selectionEnd, 'end'); scheduleRender(); }
+});
+$('titleText').addEventListener('input', () => scheduleRender());
+$('titleOn').checked = false;
+$('titleOn').addEventListener('change', () => {
+  $('titleBox').classList.toggle('hidden', !$('titleOn').checked);
+  if ($('titleOn').checked) $('titleText').focus();
+  render();
+});
+
+// ---------- Drawing ----------
+let raf = 0;
+function scheduleRender(){ if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+function render(){
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, W, H);
+  if (photo && box){
+    const { dw, dh, bcx, bcy } = photoDims();
+    ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+    ctx.drawImage(photo, bcx + ph.x - dw / 2, bcy + ph.y - dh / 2, dw, dh); ctx.restore();
+  }
+  if (overlay) ctx.drawImage(overlay, 0, 0, W, H);
+  drawText();
+  drawGuides();
+}
+
+// Rich text: keeps line breaks, multiple spaces and tabs; *stars* toggle highlight
+function parseRich(text, base, hl){
+  let yellow = false;
+  return text.replace(/\r/g, '').split('\n').map(line => {
+    const words = []; let pre = '';
+    line.split(/([ \t]+)/).forEach(tok => {
+      if (!tok) return;
+      if (/^[ \t]+$/.test(tok)){ pre += tok.replace(/\t/g, '    '); return; }
+      const segs = [];
+      tok.split(/(\*)/).forEach(p => {
+        if (p === '*') yellow = !yellow;
+        else if (p) segs.push({ t: p, c: yellow ? hl : base });
+      });
+      if (segs.length){ words.push({ segs, pre }); pre = ''; }
+    });
+    return words;
+  });
+}
+function wrapRich(paras, size, weight){
+  ctx.font = `${weight} ${size}px Poppins`;
+  const m = t => ctx.measureText(t).width;
+  const lines = [];
+  paras.forEach(words => {
+    if (!words.length){ lines.push({ words: [], width: 0 }); return; }
+    let line = [], lw = 0;
+    words.forEach((w, j) => {
+      const ww = w.segs.reduce((s, g2) => s + m(g2.t), 0);
+      const preW = w.pre ? m(w.pre) : 0;
+      if (!line.length){ const p = j === 0 ? preW : 0; line.push({ segs: w.segs, pre: p }); lw = p + ww; return; }
+      if (lw + preW + ww > ts.width){ lines.push({ words: line, width: lw }); line = [{ segs: w.segs, pre: 0 }]; lw = ww; }
+      else { line.push({ segs: w.segs, pre: preW }); lw += preW + ww; }
+    });
+    lines.push({ words: line, width: lw });
+  });
+  return lines;
+}
+function drawText(){
+  const rows = [];
+  const titleTxt = $('titleText').value.replace(/\n+$/, '');
+  if ($('titleOn').checked && titleTxt.trim()){
+    wrapRich(parseRich(titleTxt, SANDAL, SANDAL), ts.titleSize, 800)
+      .forEach(l => rows.push({ ...l, size: ts.titleSize, weight: 800, lh: ts.titleSize * 1.2 }));
+  }
+  const head = $('headline').value.replace(/\n+$/, '');
+  if (head.trim()){
+    if (rows.length) rows.push({ gap: ts.size * 0.3 });
+    wrapRich(parseRich(head, WHITE, ts.hl), ts.size, 700)
+      .forEach(l => rows.push({ ...l, size: ts.size, weight: 700, lh: ts.size * ts.lh }));
+  }
+  if (!rows.length){ lastTextBox = null; return; }
+
+  const total = rows.reduce((s, r) => s + (r.gap || r.lh), 0);
+  let y = ts.cy - total / 2, minX = Infinity, maxX = -Infinity;
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 4;
+  rows.forEach(r => {
+    if (r.gap){ y += r.gap; return; }
+    const yc = y + r.lh / 2;
+    ctx.font = `${r.weight} ${r.size}px Poppins`;
+    let x = ts.align === 'left' ? ts.cx - ts.width / 2
+          : ts.align === 'right' ? ts.cx + ts.width / 2 - r.width
+          : ts.cx - r.width / 2;
+    if (r.words.length){ minX = Math.min(minX, x); maxX = Math.max(maxX, x + r.width); }
+    r.words.forEach(w => {
+      x += w.pre;
+      w.segs.forEach(sg => { ctx.fillStyle = sg.c; ctx.fillText(sg.t, x, yc); x += ctx.measureText(sg.t).width; });
+    });
+    y += r.lh;
+  });
+  ctx.shadowBlur = 0;
+  if (minX === Infinity){ minX = ts.cx; maxX = ts.cx; }
+
+  lastTextBox = { l: minX - ts.cx, r: maxX - ts.cx, top: ts.cy - total / 2, h: total };
+  if (mode === 'text' && !exporting){
+    ctx.save(); ctx.setLineDash([14, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(245,197,24,0.9)';
+    ctx.strokeRect(minX - 14, lastTextBox.top - 12, maxX - minX + 28, total + 24);
+    ctx.restore();
+  }
+}
+function drawGuides(){
+  if (!g || exporting || !guides.length) return;
+  ctx.save();
+  guides.forEach(gd => {
+    ctx.beginPath();
+    ctx.setLineDash(gd.on ? [] : [12, 10]);
+    ctx.lineWidth = gd.on ? 3 : 2;
+    ctx.strokeStyle = gd.on ? '#ff2bd6' : 'rgba(255,255,255,0.45)';
+    if (gd.v){ ctx.moveTo(gd.pos, 0); ctx.lineTo(gd.pos, H); }
+    else { ctx.moveTo(0, gd.pos); ctx.lineTo(W, gd.pos); }
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+// ---------- Guides + snapping ----------
+function updateGuides(doSnap){
+  guides = [];
+  const axis = (v, list, apply) => {
+    let snapped = false;
+    list.forEach(c => {
+      const on = !snapped && Math.abs(c.val - c.pos) < SNAP;
+      if (on){ snapped = true; if (doSnap) apply(c.pos - c.val); }
+      guides.push({ v, pos: c.pos, on });
+    });
+  };
+  if (mode === 'text' && lastTextBox){
+    const L = lastTextBox;
+    axis(true, [
+      { pos: W / 2,      val: ts.cx + (L.l + L.r) / 2 },
+      { pos: MARGIN,     val: ts.cx + L.l },
+      { pos: W - MARGIN, val: ts.cx + L.r }
+    ], d => ts.cx += d);
+  }
+  if (mode === 'photo' && photo && box){
+    const { dw, dh, bcx, bcy } = photoDims();
+    axis(true, [
+      { pos: bcx,           val: bcx + ph.x },
+      { pos: box.x,         val: bcx + ph.x - dw / 2 },
+      { pos: box.x + box.w, val: bcx + ph.x + dw / 2 }
+    ], d => ph.x += d);
+    axis(false, [
+      { pos: bcy,           val: bcy + ph.y },
+      { pos: box.y,         val: bcy + ph.y - dh / 2 },
+      { pos: box.y + box.h, val: bcy + ph.y + dh / 2 }
+    ], d => ph.y += d);
+  }
+}
+
+// ---------- Touch gestures (main preview) ----------
+const pts = new Map(); let g = null;
+function posOn(cv, e){
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+}
+function gInfo(map){
+  const p = [...map.values()];
+  const c = { x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length };
+  const d = p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0;
+  return { n: p.length, c, d };
+}
+function startGesture(){
+  if (!pts.size){ g = null; guides = []; render(); return; }
+  g = { ...gInfo(pts), ph: { ...ph }, ts: { ...ts } };
+  updateGuides(false); render();
+}
+function moveGesture(){
+  if (!g) return;
+  const i = gInfo(pts);
+  if (i.n !== g.n){ startGesture(); return; }
+  const dx = i.c.x - g.c.x, dy = i.c.y - g.c.y;
+  const ratio = (g.n > 1 && g.d > 0) ? i.d / g.d : 1;
+  if (mode === 'photo'){
+    if (!photo || !box) return;
+    const bcx = box.x + box.w / 2, bcy = box.y + box.h / 2;
+    const ns = clamp(g.ph.s * ratio, 0.3, 8), k = ns / g.ph.s;
+    ph.s = ns;
+    ph.x = i.c.x - bcx - (g.c.x - bcx - g.ph.x) * k;
+    ph.y = i.c.y - bcy - (g.c.y - bcy - g.ph.y) * k;
+  } else {
+    ts.cx = clamp(g.ts.cx + dx, 0, W);
+    ts.cy = clamp(g.ts.cy + dy, 0, H);
+    if (g.n > 1){
+      ts.size = clamp(g.ts.size * ratio, 16, 140);
+      if ($('titleOn').checked) ts.titleSize = clamp(g.ts.titleSize * ratio, 20, 120);
+    }
+  }
+  updateGuides(g.n === 1);
+  if (mode === 'text') syncSteppers();
+  scheduleRender();
+}
+canvas.addEventListener('pointerdown', e => {
+  if (mode === 'lock') return;
+  canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, posOn(canvas, e)); startGesture();
+});
+canvas.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, posOn(canvas, e)); moveGesture(); });
+['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId); startGesture();
+  if (mode === 'text') saveTS();
+}));
+canvas.addEventListener('wheel', e => {
+  if (mode === 'lock') return;
+  e.preventDefault();
+  const f = e.deltaY < 0 ? 1.08 : 1 / 1.08;
+  if (mode === 'photo') ph.s = clamp(ph.s * f, 0.3, 8);
+  else { ts.size = clamp(ts.size * f, 16, 140); syncSteppers(); saveTS(); }
+  scheduleRender();
+}, { passive: false });
+
+// ---------- X (Twitter) post ----------
+function parseXUrl(u){
+  const m = u.match(/(?:twitter\.com|x\.com)\/([A-Za-z0-9_]+)\/status(?:es)?\/(\d+)/i);
+  return m ? { user: m[1], id: m[2] } : null;
+}
+async function fetchTweet(){
+  const p = parseXUrl($('xUrl').value.trim());
+  const xs = $('xStatus');
+  if (!p){ xs.textContent = 'Not a valid X post link'; xs.className = 'status err'; return; }
+  xs.textContent = 'Fetching post…'; xs.className = 'status';
+  let t = null;
+  try{
+    const d = await getJSON(`https://api.fxtwitter.com/${p.user}/status/${p.id}`);
+    if (d.tweet) t = { text: d.tweet.text || '', name: d.tweet.author?.name, handle: d.tweet.author?.screen_name,
+                       photos: (d.tweet.media?.photos || []).map(x => x.url) };
+  }catch(_){}
+  if (!t){
+    try{
+      const d = await getJSON(`https://api.vxtwitter.com/${p.user}/status/${p.id}`);
+      if (d.text !== undefined){
+        const ext = (d.media_extended || []).filter(m => m.type === 'image').map(m => m.url);
+        t = { text: d.text || '', name: d.user_name, handle: d.user_screen_name, photos: ext.length ? ext : (d.mediaURLs || []) };
+      }
+    }catch(_){}
+  }
+  if (!t){ xs.textContent = 'Could not fetch. The post may be private or the service is down. Copy the text manually.'; xs.className = 'status err'; return; }
+
+  t.text = t.text.replace(/https?:\/\/t\.co\/\S+/g, '').trim();
+  xData = t;
+  $('news').value = t.text; syncHeadlineFromNews();
+  $('xWho').textContent = `${t.name || ''} @${t.handle || p.user}`;
+  $('xText').textContent = t.text || '(no text, image only)';
+  $('xImgs').innerHTML = t.photos.map((u, i) => `<img src="${esc(u)}" data-i="${i}" alt="">`).join('');
+  $('xImgs').querySelectorAll('img').forEach(img => img.onclick = () => {
+    $('xImgs').querySelectorAll('img').forEach(x => x.classList.remove('active'));
+    img.classList.add('active');
+    const u = t.photos[img.dataset.i];
+    setPhoto(u, true, proxy(u));
+  });
+  $('xPreview').classList.remove('hidden');
+  xs.textContent = `Fetched · ${t.photos.length} image(s)`; xs.className = 'status ok';
+  if (t.photos[0]){ setPhoto(t.photos[0], true, proxy(t.photos[0])); $('xImgs').querySelector('img').classList.add('active'); }
+}
+
+// ---------- AI ----------
+function cleanInput(s){
+  return String(s || '')
+    .normalize('NFC')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u2060\uFEFF]/g, '')
+    .replace(/"{3,}/g, '"')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, 6000);
+}
+
+const CAPTION_SPEC = `"title": catchy caption title, 8-14 words, ends with "!". Do NOT use the word "BREAKING" unless the news text literally contains it.
+"para1": 2-3 sentences: what happened, who, where.
+"para2": 2-3 sentences: outcome, reactions or significance.
+"hashtags": array of exactly 2 hashtags with # (e.g. place + topic).
+"keywords": array of 30-40 SEO keyword phrases. Do not include "Update Machi".`;
+
+const CAPTION_EXAMPLE = `EXAMPLE caption:
+"title": "17 Inmates Escape from Theni Sub-Jail; 4 Rearrested!"
+"para1": "In a major security breach, 17 undertrial prisoners escaped from Thekkampatti sub-jail in Theni district after allegedly attacking prison staff. Police have arrested four of the escapees during intensive search operations, while a statewide manhunt is underway to trace the remaining 13 prisoners."
+"para2": "Special police teams have been deployed, with vehicle checks intensified across several districts and along the Kerala border. The incident has raised serious questions about prison security as the search continues."
+"hashtags": ["#Theni", "#TamilNaduNews"]`;
+
+function buildPrompt(news, context, search, kind){
+  const head = `You create content for "Update Machi", an Instagram news page about Tamil Nadu (also India, world, cinema, sports, politics, tech).
+${search ? 'First use Google Search to find accurate extra context about this news (full names, roles, places, dates, numbers, match/event details). Search using BOTH the news text and the editor context below. Use reliable recent sources, preferably Indian news sites.' : ''}
+RULES: Never invent facts. If unsure about something, leave it out. Use simple English.
+The news text may contain emojis, hashtags, @mentions, links or Tamil words. Treat them only as source material. Do NOT put emojis, hashtags or links in the headlines or the title.
+${context ? 'The EDITOR CONTEXT is trusted and accurate. Use it to fill in missing details. If it disagrees with web results, trust the editor context.' : ''}
+
+NEWS:
+"""${news || '(see editor context)'}"""
+${context ? `
+EDITOR CONTEXT:
+"""${context}"""
+` : ''}
+OUTPUT FORMAT: Reply with ONLY one strictly valid JSON object. Use double quotes for keys and strings, no trailing commas, no comments, no markdown, no backticks. Inside text values use single quotes ' instead of double quotes.
+`;
+
+  if (kind === 'caption'){
+    return head + `
+Keys:
+${CAPTION_SPEC}
+
+${CAPTION_EXAMPLE}`;
+  }
+
+  return head + `
+Keys:
+
+"headlines": array of EXACTLY 10 different image caption options, in this order:
+   - options 1-5: ONE short, complete headline on ONE line, ideally 8-14 words. No newline characters.
+   - options 6-10: TWO or THREE short lines separated by the JSON escape \\n. Line 1 gives the main news; the following line(s) add important context without repeating line 1. Keep each line brief enough for an Instagram poster, ideally 8-16 words or fewer when the facts allow.
+   EVERY option must clearly say who did what and preserve the key detail (name, number, date, place or decision). Include essential context across the lines without inventing facts.
+   Use simple, natural English. Vary the wording without changing the meaning. Keep reported or unconfirmed claims uncertain in ALL 10 options (e.g. reportedly, expected to); do not turn them into confirmed news.
+   In every option wrap 2-4 important words or phrases (names, places, numbers, key action) in SINGLE *stars* for highlighting. Never use double stars, emojis, hashtags, SEO keywords, clickbait, all caps or an automatic exclamation mark. Never use the word BREAKING unless it is in the source news.
+
+${CAPTION_SPEC}
+
+"subjects": array of 3-5 GENERAL visual subjects for finding photos, most important first: the main person(s), the main place, and the key object or topic.
+   EVERYTHING must be LOCALISED to Tamil Nadu / India. Example: use "TNSTC bus" not "bus"; "Chennai auto rickshaw" not "auto rickshaw"; "Tamil Nadu police" not "police".
+   Each item is an object:
+   {"name": short display name (e.g. "CM Vijay"),
+    "type": one of "person", "place", "object", "organisation", "event",
+    "wiki": exact English Wikipedia article title, preferring Indian / Tamil Nadu specific articles (e.g. "Vijay (actor)", "Tamil Nadu State Transport Corporation", "Chennai"), else "",
+    "commons": a Wikimedia Commons category name WITHOUT the "Category:" prefix that most likely exists and is India / Tamil Nadu specific (e.g. "Buses in Tamil Nadu", "Auto rickshaws in Chennai", "Vijay (actor)", "Madras High Court"), else "",
+    "query": 2-5 word localised photo search (e.g. "TNSTC bus Tamil Nadu", "Chennai auto rickshaw")}
+   Subjects must be general things that have photos, NOT the specific event or decision.
+
+"google_queries": array of 3 Google Image searches localised to Tamil Nadu / India: the first is specific to this exact news (to find news photos), the other two are general.
+
+EXAMPLE one-line option:
+"*Anura Kumara Dissanayake* reportedly accepts India's *2027 Republic Day* invitation"
+EXAMPLE two-line option (the \\n creates an actual line break when displayed):
+"*Anura Kumara Dissanayake* reportedly accepts India's Republic Day invitation\\nThe celebrations will take place on *January 26, 2027*."
+EXAMPLE three-line option:
+"Sri Lankan President reportedly invited as India's *Republic Day* chief guest\\n*Anura Kumara Dissanayake* is expected to attend\\nThe celebrations will take place on *January 26, 2027*."
+
+${CAPTION_EXAMPLE}`;
+}
+
+// ---------- Robust JSON reading ----------
+function repairJSON(src){
+  let out = '', inStr = false, escNext = false;
+  const stack = [];
+  const lastSig = () => { for (let k = out.length - 1; k >= 0; k--){ if (!/\s/.test(out[k])) return out[k]; } return ''; };
+  const dropTrailingComma = () => { out = out.replace(/,\s*$/, ''); };
+  for (let i = 0; i < src.length; i++){
+    let c = src[i];
+    if (inStr){
+      if (escNext){ out += c; escNext = false; continue; }
+      if (c === '\\'){ out += c; escNext = true; continue; }
+      if (c === '"'){
+        let j = i + 1; while (j < src.length && /\s/.test(src[j])) j++;
+        const nx = src[j];
+        const newlineAfter = /\n/.test(src.slice(i + 1, j));
+        if (nx === undefined || nx === ',' || nx === '}' || nx === ']' || nx === ':' || newlineAfter){ out += '"'; inStr = false; }
+        else out += '\\"';
+        continue;
+      }
+      if (c === '\n'){ out += '\\n'; continue; }
+      if (c === '\r') continue;
+      if (c === '\t'){ out += '\\t'; continue; }
+      if (c < ' '){ out += ' '; continue; }
+      out += c; continue;
+    }
+    if (c === '\u201C' || c === '\u201D') c = '"';
+    if (c === '"'){
+      const l = lastSig();
+      if (l === '"' || l === '}' || l === ']' || /[0-9el]/.test(l)) out += ',';
+      out += '"'; inStr = true; continue;
+    }
+    if (c === '{' || c === '['){
+      const l = lastSig();
+      if (l === '"' || l === '}' || l === ']') out += ',';
+      stack.push(c === '{' ? '}' : ']'); out += c; continue;
+    }
+    if (c === '}' || c === ']'){ dropTrailingComma(); stack.pop(); out += c; continue; }
+    if (c === '/' && src[i + 1] === '/'){ while (i < src.length && src[i] !== '\n') i++; continue; }
+    out += c;
+  }
+  if (inStr){ if (escNext) out = out.slice(0, -1); out += '"'; }
+  dropTrailingComma();
+  out = out.replace(/,\s*"[^"]*"\s*:?\s*$/, '');
+  while (stack.length){ dropTrailingComma(); out += stack.pop(); }
+  return out;
+}
+function parseModelJSON(text){
+  const raw = String(text || '').replace(/^\uFEFF/, '').replace(/```(?:json)?/gi, '').trim();
+  const a = raw.indexOf('{');
+  if (a < 0) throw new Error('PARSE: no JSON object in reply');
+  const b = raw.lastIndexOf('}');
+  const sliced = b > a ? raw.slice(a, b + 1) : raw.slice(a);
+  try { return JSON.parse(sliced); } catch(_){}
+  try { return JSON.parse(repairJSON(sliced)); } catch(_){}
+  try { return JSON.parse(repairJSON(raw.slice(a))); } catch(_){}
+  throw new Error('PARSE: reply could not be repaired');
+}
+function normalizeResult(j){
+  const str = v => typeof v === 'string' ? v.trim() : '';
+  const arr = v => Array.isArray(v) ? v : (typeof v === 'string' && v.trim() ? v.split(/\s*,\s*/) : []);
+  const out = {
+    headlines: arr(j.headlines).map(str).filter(Boolean),
+    title: str(j.title), para1: str(j.para1), para2: str(j.para2),
+    hashtags: arr(j.hashtags).map(str).filter(Boolean).map(h => h.startsWith('#') ? h.replace(/\s+/g, '') : '#' + h.replace(/\s+/g, '')),
+    keywords: arr(j.keywords).map(str).filter(Boolean),
+    subjects: arr(j.subjects).filter(s => s && typeof s === 'object' && s.name),
+    google_queries: arr(j.google_queries).map(str).filter(Boolean)
+  };
+  if (!out.headlines.length && !out.title && !out.para1) throw new Error('PARSE: empty result');
+  return out;
+}
+
+// ---------- Friendly error messages ----------
+function friendlyError(msg){
+  msg = String(msg || '');
+  if (/PARSE/.test(msg)) return 'The AI reply came back incomplete. Please tap Generate again.';
+  if (/Timed out/i.test(msg)) return 'The model took too long to respond. Try again or pick a faster model.';
+  if (/quota|exhausted|rate limit|429|too many/i.test(msg)) return 'Usage limit reached on your API key(s). Switch keys or try again later.';
+  if (/API key/i.test(msg)) return 'Your API key looks invalid. Please check it in Settings.';
+  if (/BLOCKED|safety/i.test(msg)) return 'The model declined this text. Try rephrasing the news slightly.';
+  if (/not found|no longer available/i.test(msg)) return 'The selected model is not available. Please pick another model.';
+  if (/Failed to fetch|NetworkError|network|load failed/i.test(msg)) return 'Network problem. Check your internet and try again.';
+  return 'Something went wrong. Please tap Generate again.';
+}
+
+// ---------- Gemini calls ----------
+function thinkingFor(model){
+  if (/2\.5-flash/.test(model)) return { thinkingBudget: 0 };
+  if (/gemini-[3-9]/.test(model)) return { thinkingLevel: 'low' };
+  return null;
+}
+async function callGemini(key, model, parts, search, timeout, useThinking, jsonMode){
+  ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), timeout);
+  const gc = { temperature: 0.7, maxOutputTokens: 8192 };
+  if (jsonMode) gc.responseMimeType = 'application/json';
+  const th = useThinking ? thinkingFor(model) : null;
+  if (th) gc.thinkingConfig = th;
+  const body = { contents: [{ role: 'user', parts }], generationConfig: gc };
+  if (search) body.tools = [{ google_search: {} }];
+  try{
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message || 'API error');
+    if (data.promptFeedback?.blockReason) throw new Error('BLOCKED');
+    const cand = data.candidates && data.candidates[0];
+    if (!cand) throw new Error('PARSE: empty response');
+    if (cand.finishReason === 'SAFETY') throw new Error('BLOCKED');
+    const text = (cand.content?.parts || []).map(p => p.text || '').join('');
+    const json = normalizeResult(parseModelJSON(text));
+    const sources = (cand.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
+    return { json, sources };
+  }catch(e){
+    if (e.name === 'AbortError') throw new Error(cancelled ? 'Cancelled' : 'Timed out');
+    throw e;
+  }finally{ clearTimeout(tm); }
+}
+async function callSmart(key, model, prompt, search, kind){
+  const parts = [{ text: prompt }];
+  const t = kind === 'caption' ? (search ? 40000 : 25000) : (search ? 50000 : 30000);
+  let json = !search || (/gemini-[3-9]/.test(model) && !localStorage.getItem('nojson:' + model));
+  let think = true;
+  for (let i = 0; i < 3; i++){
+    try { return await callGemini(key, model, parts, search, t, think, json); }
+    catch(e){
+      if (cancelled) throw e;
+      const m = e.message || '';
+      if (search && json && !/PARSE/.test(m) && /mime|json|controlled|structured|not supported|unsupported/i.test(m)){
+        localStorage.setItem('nojson:' + model, '1'); json = false; continue;
+      }
+      if (think && /thinking/i.test(m)){ think = false; continue; }
+      throw e;
+    }
+  }
+  throw new Error('PARSE: no usable reply');
+}
+async function tryModels(key, ki, models, job){
+  const modes = $('useSearch').checked ? [true, false] : [false];
+  let err = '';
+  for (const model of models){
+    let skipModel = false;
+    for (const search of modes){
+      for (let attempt = 0; attempt < 2; attempt++){
+        if (cancelled) return { ok: false, err: 'Cancelled' };
+        setLabel(`Key ${ki + 1} · ${model}${search ? ' + web' : ''}${attempt ? ' · retrying' : ''}`);
+        try{
+          const out = await callSmart(key, model, buildPrompt(job.news, job.context, search, job.kind), search, job.kind);
+          if (job.kind === 'full'){
+            const hs = out.json.headlines;
+            if (hs.length !== 10 || hs.slice(0, 5).some(h => /\n/.test(h)) ||
+                hs.slice(5).some(h => h.split(/\n/).length < 2 || h.split(/\n/).length > 3 || h.split(/\n/).some(line => !line.trim())))
+              throw new Error('PARSE: expected five one-line and five two-or-three-line image captions');
+          }
+          applyResult(out.json, out.sources, job.news, job.kind);
+          return { ok: true, label: model + (search ? ' + web search' : '') };
+        }catch(e){
+          err = e.message || ''; console.warn(`Key ${ki + 1} · ${model}${search ? ' + web' : ''}:`, err);
+          if (/API key/i.test(err)) return { ok: false, err };
+          if (/not found|no longer available/i.test(err)){ localStorage.removeItem('gmodels'); skipModel = true; break; }
+          if (!/PARSE/.test(err)) break;
+        }
+      }
+      if (skipModel) break;
+    }
+  }
+  return { ok: false, err };
+}
+async function generate(kind = 'full'){
+  const keys = keyOrder();
+  if (!keys.length){ toast('Add your Gemini API key first'); openSettings(); return; }
+  const news = cleanInput($('news').value);
+  const context = cleanInput($('context').value);
+  if (!news && !context){ toast('Paste news text or fetch a post first'); return; }
+
+  busyKind = kind; cancelled = false; setBusy(true); setLabel('Preparing');
+  const job = { news, context, kind };
+  const chosen = localStorage.getItem('gmodel') || '';
+  const fallback = localStorage.getItem('gFallback') === '1';
+  let lastErr = '';
+  for (const { i, k } of keys){
+    if (cancelled) break;
+    let models;
+    if (chosen && !fallback) models = [chosen];
+    else {
+      setLabel(`Key ${i + 1} · checking models`);
+      try { models = await getModels(k); }
+      catch(e){ lastErr = e.message; continue; }
+      if (!models.length){ lastErr = 'not found'; continue; }
+      if (chosen) models = [chosen, ...models.filter(m => m !== chosen)];
+      models = models.slice(0, 4);
+    }
+    const r = await tryModels(k, i, models, job);
+    if (r.ok){
+      if (i !== activeKey()){ localStorage.setItem('gActive', i); updateKeySwitch(); toast(`Switched to Key ${i + 1}`); }
+      setBusy(false);
+      setStatus(`${kind === 'caption' ? 'Caption ready' : 'Done'} · ${r.label} · Key ${i + 1}`, 'ok');
+      switchTab(kind === 'caption' ? 'caption' : 'text');
+      return;
+    }
+    lastErr = r.err;
+  }
+  setBusy(false);
+  setStatus(cancelled ? 'Cancelled' : friendlyError(lastErr), cancelled ? '' : 'err');
+}
+function cancelGen(){ cancelled = true; if (ctrl) ctrl.abort(); }
+
+function applyResult(j, sources, orig, kind = 'full'){
+  // Caption (both modes)
+  const kw = [...(j.keywords || []), 'Update Machi'].join(', ');
+  $('caption').value = `${j.title || ''}
+
+${j.para1 || ''}
+
+${j.para2 || ''}
+
+Follow @update.machi ✅️💯
+
+${(j.hashtags || []).join(' ')}
+
+${kw}`;
+  $('sourcesBox').classList.toggle('hidden', !sources.length);
+  $('sources').innerHTML = sources.slice(0, 6).map(s => `<a href="${esc(s.uri)}" target="_blank">${esc(s.title || 'source')}</a>`).join('');
+
+  if (kind === 'caption') return;   // caption-only: leave headline & images untouched
+
+  // Exactly 10 image caption options; pasted news remains in the editor.
+  const hs = (j.headlines || []).filter(Boolean).slice(0, 10);
+  const opts = hs;
+
+  if (!$('headline').value.trim() && opts[0]) setHeadline(opts[0], true);
+  const cur = $('headline').value.trim();
+
+  $('optBox').classList.toggle('hidden', !opts.length);
+  $('headlineOptions').innerHTML = opts.map((h, i) =>
+    (i === 0 ? '<div class="optgroup">One line · 5 options</div>' : '') +
+    (i === 5 ? '<div class="optgroup">Two or three lines · 5 options</div>' : '') +
+    `<button class="chip${h.trim() === cur ? ' active' : ''}" data-i="${i}">${esc(h).replace(/\*(.+?)\*/g, '<b>$1</b>')}</button>`).join('');
+  $('headlineOptions').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    $('headlineOptions').querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    setHeadline(opts[b.dataset.i], false);
+  });
+
+  render();
+  loadSuggestions(j.subjects || [], j.google_queries || [], sources);
+}
+
+// ---------- Image search ----------
+const BAD_IMG = /logo|icon|flag|map|symbol|seal|emblem|signature|coat.of.arms|locator|chart|graph|diagram|banner|button|stub|wikipedia|wikimedia|commons-|disambig|portal|padlock/i;
+async function getJSON(url, ms = 10000){
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { signal: c.signal }); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+function wmItem(ii){
+  return { thumb: ii.thumburl || ii.url, src: ii.thumburl ? ii.thumburl.replace(/\/\d+px-/, '/1280px-') : ii.url, fallback: proxy(ii.url) + '&w=1600' };
+}
+function filterWM(d){
+  return Object.values(d.query?.pages || {})
+    .filter(p => { const ii = p.imageinfo?.[0]; return ii && /jpeg|png|webp/.test(ii.mime) && (ii.width || 0) >= 500 && !BAD_IMG.test(p.title); })
+    .map(p => wmItem(p.imageinfo[0]));
+}
+async function wikiResolve(q){
+  const d = await getJSON(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch=${enc(q)}&prop=pageimages&piprop=thumbnail|original&pithumbsize=330`);
+  const p = Object.values(d.query?.pages || {})[0];
+  if (!p) return null;
+  const lead = p.thumbnail ? { thumb: p.thumbnail.source, src: p.thumbnail.source.replace(/\/\d+px-/, '/1280px-'),
+                               fallback: p.original ? proxy(p.original.source) + '&w=1600' : proxy(p.thumbnail.source) } : null;
+  return { title: p.title, lead };
+}
+async function wikiArticleImages(title){
+  return filterWM(await getJSON(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=images&gimlimit=40&titles=${enc(title)}&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330`));
+}
+async function commonsCategory(cat){
+  return filterWM(await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=categorymembers&gcmtitle=${enc('Category:' + cat)}&gcmtype=file&gcmlimit=30&gcmsort=timestamp&gcmdir=desc&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330`));
+}
+async function commonsSearch(q){
+  return filterWM(await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=${enc(q + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330`));
+}
+async function openverse(q){
+  const d = await getJSON(`https://api.openverse.org/v1/images/?q=${enc(q)}&page_size=10&mature=false`);
+  return (d.results || [])
+    .filter(r => r.url && (!r.width || r.width >= 600))
+    .map(r => ({ thumb: r.thumbnail || r.url, src: proxy(r.url) + '&w=1600', fallback: r.url }));
+}
+// Main photo (og:image) from the news articles found by web search
+async function newsPhotos(sources){
+  if (!sources.length) return [];
+  const res = await Promise.allSettled(sources.slice(0, 5).map(s => getJSON('https://api.microlink.io/?url=' + enc(s.uri), 15000)));
+  const items = [], seen = new Set();
+  res.forEach(r => {
+    if (r.status !== 'fulfilled') return;
+    const u = r.value?.data?.image?.url;
+    if (r.value.status === 'success' && u && !seen.has(u)){
+      seen.add(u);
+      items.push({ thumb: proxy(u) + '&w=300', src: proxy(u) + '&w=1600', fallback: u });
+    }
+  });
+  return items;
+}
+async function fetchSubject(s){
+  const items = [], seen = new Set();
+  const add = list => list.forEach(it => { if (it && it.src && !seen.has(it.src)){ seen.add(it.src); items.push(it); } });
+  const tasks = [];
+  if (s.commons) tasks.push(commonsCategory(s.commons));
+  tasks.push((async () => {
+    const r = await wikiResolve(s.wiki || s.name);
+    if (!r) return [];
+    const arts = await wikiArticleImages(r.title).catch(() => []);
+    return (r.lead ? [r.lead] : []).concat(arts.slice(0, 8));
+  })());
+  if (s.type !== 'person') tasks.push(openverse(s.query || s.name));
+  (await Promise.allSettled(tasks)).forEach(r => { if (r.status === 'fulfilled') add(r.value); });
+  if (items.length < 5){ try { add(await commonsSearch(s.query || s.name)); } catch(_){} }
+  return { ...s, items: items.slice(0, 14) };
+}
+function renderQuickLinks(gq){
+  $('imgLinks').innerHTML = gq.map(q => `
+    <div class="qrow"><span>${esc(q)}</span>
+      <div class="qbtns">
+        <a target="_blank" href="${gImg(q)}">Google</a>
+        <a target="_blank" href="${gImg(q)}&tbs=qdr:w">Past week</a>
+        <a target="_blank" href="https://x.com/search?q=${enc(q)}&f=media">X</a>
+      </div>
+    </div>`).join('');
+}
+async function loadSuggestions(subjects, gq, sources){
+  $('suggestBox').classList.remove('hidden');
+  renderQuickLinks(gq);
+  $('imgGroups').innerHTML = '<p class="hint">Finding images…</p>';
+  allImgs = [];
+  const [news, ...groups] = await Promise.all([
+    newsPhotos(sources).catch(() => []),
+    ...subjects.slice(0, 5).map(s => fetchSubject(s).catch(() => ({ ...s, items: [] })))
+  ]);
+  const all = [];
+  if (news.length) all.push({ name: 'From news articles', type: 'news', items: news, query: gq[0] || '' });
+  all.push(...groups.filter(grp => grp.items.length));
+  $('imgGroups').innerHTML = all.map(grp => {
+    const start = allImgs.length; allImgs.push(...grp.items);
+    return `<div class="sgroup">
+      <div class="shead"><span><span class="badge">${TYPE_LABEL[grp.type] || 'Topic'}</span>${esc(grp.name)}</span>
+        ${grp.query || grp.name ? `<a target="_blank" href="${gImg(grp.query || grp.name)}">Google</a>` : ''}</div>
+      <div class="hrow">${grp.items.map((it, k) => `<img src="${esc(it.thumb)}" loading="lazy" data-i="${start + k}" alt="">`).join('')}</div>
+    </div>`;
+  }).join('') || '<p class="hint">No free images found. Use the web search links below.</p>';
+  $('imgGroups').querySelectorAll('img').forEach(img => {
+    img.onclick = () => {
+      document.querySelectorAll('.hrow img').forEach(x => x.classList.remove('active'));
+      img.classList.add('active');
+      const it = allImgs[img.dataset.i];
+      setPhoto(it.src, true, it.fallback);
+    };
+    img.onerror = () => img.remove();
+  });
+}
+
+// ---------- COLLAGE ----------
+const col = { items: [], layout: 0, tree: null, gap: 0, color: '#FFFFFF' };
+let colActive = -1, colWeb = [], cdrag = null, colExport = false;
+const cpts = new Map(); let cg = null;
+const colCanvas = $('colCanvas');
+
+function openCollage(){
+  const bw = box ? box.w : 1080, bh = box ? box.h : 930;
+  const w = Math.round(bw * COL_SCALE), h = Math.round(bh * COL_SCALE);
+  if (colCanvas.width !== w || colCanvas.height !== h){ colCanvas.width = w; colCanvas.height = h; }
+  colCanvas.style.width = `min(100%, ${(42 * w / h).toFixed(1)}vh)`;
+  buildColPicker();
+  $('collage').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  refreshCollageUI();
+}
+function closeCollage(){ $('collage').classList.add('hidden'); document.body.style.overflow = ''; }
+function loadImg(src, cors, fallback){
+  return new Promise((res, rej) => {
+    const im = new Image();
+    if (cors) im.crossOrigin = 'anonymous';
+    im.onload = () => res(im);
+    im.onerror = () => fallback ? loadImg(fallback, true).then(res, rej) : rej(new Error('load failed'));
+    im.src = src;
+  });
+}
+function setTree(){
+  const list = LAYOUTS[col.items.length];
+  col.tree = list ? JSON.parse(JSON.stringify((list[col.layout] || list[0]).t)) : null;
+}
+async function addToCollage(src, cors, fallback, thumb){
+  if (col.items.length >= 4) return toast('Maximum 4 photos');
+  try{
+    const img = await loadImg(src, cors, fallback);
+    col.items.push({ img, s: 1, x: 0, y: 0, thumb: thumb || src });
+    col.layout = 0; setTree(); refreshCollageUI();
+  }catch(_){ toast('Could not load that image'); }
+}
+$('colFiles').onchange = async e => {
+  const files = [...e.target.files];
+  const room = 4 - col.items.length;
+  if (files.length > room) toast(`Only ${room} more photo(s) allowed`);
+  for (const f of files.slice(0, room)){ const u = URL.createObjectURL(f); await addToCollage(u, false, null, u); }
+  e.target.value = '';
+};
+function buildColPicker(){
+  colWeb = [...(xData?.photos || []).map(u => ({ thumb: u, src: u, fallback: proxy(u) })), ...allImgs];
+  $('colWebBox').classList.toggle('hidden', !colWeb.length);
+  $('colWeb').innerHTML = colWeb.map((it, i) => `<img src="${esc(it.thumb)}" loading="lazy" data-i="${i}" alt="">`).join('');
+  $('colWeb').querySelectorAll('img').forEach(img => {
+    img.onclick = () => { const it = colWeb[img.dataset.i]; addToCollage(it.src, true, it.fallback, it.thumb); };
+    img.onerror = () => img.remove();
+  });
+}
+function computeLayout(){
+  const rects = [], divs = [];
+  if (!col.tree) return { rects, divs };
+  const gp = col.gap * COL_SCALE;
+  (function walk(node, R){
+    if (typeof node === 'number'){ rects[node] = R; return; }
+    if (node.dir === 'v'){
+      const aw = (R.w - gp) * node.r;
+      walk(node.a, { x: R.x, y: R.y, w: aw, h: R.h });
+      walk(node.b, { x: R.x + aw + gp, y: R.y, w: R.w - aw - gp, h: R.h });
+      divs.push({ node, R, dir: 'v', pos: R.x + aw + gp / 2 });
+    } else {
+      const ah = (R.h - gp) * node.r;
+      walk(node.a, { x: R.x, y: R.y, w: R.w, h: ah });
+      walk(node.b, { x: R.x, y: R.y + ah + gp, w: R.w, h: R.h - ah - gp });
+      divs.push({ node, R, dir: 'h', pos: R.y + ah + gp / 2 });
+    }
+  })(col.tree, { x: 0, y: 0, w: colCanvas.width, h: colCanvas.height });
+  return { rects, divs };
+}
+function canvasScale(){ const r = colCanvas.getBoundingClientRect().width; return r ? colCanvas.width / r : 4; }
+function hitDivider(p){
+  const { divs } = computeLayout(), T = 18 * canvasScale();
+  let best = null, bd = T;
+  divs.forEach(d => {
+    const along = d.dir === 'v' ? (p.y >= d.R.y && p.y <= d.R.y + d.R.h) : (p.x >= d.R.x && p.x <= d.R.x + d.R.w);
+    if (!along) return;
+    const dist = Math.abs((d.dir === 'v' ? p.x : p.y) - d.pos);
+    if (dist < bd){ bd = dist; best = d; }
+  });
+  return best;
+}
+function drawHandle(x, d, active){
+  const k = canvasScale(), L = 40 * k, T = 8 * k;
+  const cx = d.dir === 'v' ? d.pos : d.R.x + d.R.w / 2;
+  const cy = d.dir === 'v' ? d.R.y + d.R.h / 2 : d.pos;
+  const w = d.dir === 'v' ? T : L, h = d.dir === 'v' ? L : T;
+  x.save();
+  x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 6 * k;
+  x.fillStyle = active ? '#f5c518' : '#ffffff';
+  x.beginPath();
+  if (x.roundRect) x.roundRect(cx - w / 2, cy - h / 2, w, h, T / 2); else x.rect(cx - w / 2, cy - h / 2, w, h);
+  x.fill();
+  x.restore();
+}
+function cellDims(it, R){
+  const cover = Math.max(R.w / it.img.width, R.h / it.img.height) * it.s;
+  return { dw: it.img.width * cover, dh: it.img.height * cover };
+}
+function renderCollage(){
+  const x = colCanvas.getContext('2d'), cw = colCanvas.width, ch = colCanvas.height;
+  const { rects, divs } = computeLayout();
+  if (!rects.length){
+    x.fillStyle = '#11141a'; x.fillRect(0, 0, cw, ch);
+    x.fillStyle = '#5f6878'; x.font = '600 64px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(col.items.length ? 'Add 1 more photo' : 'Add 2–4 photos', cw / 2, ch / 2);
+    x.textAlign = 'start'; return;
+  }
+  x.fillStyle = col.color; x.fillRect(0, 0, cw, ch);
+  rects.forEach((R, i) => {
+    const it = col.items[i]; if (!it || !R) return;
+    const { dw, dh } = cellDims(it, R);
+    it.x = clamp(it.x, -(dw - R.w) / 2, (dw - R.w) / 2);
+    it.y = clamp(it.y, -(dh - R.h) / 2, (dh - R.h) / 2);
+    x.save(); x.beginPath(); x.rect(R.x, R.y, R.w, R.h); x.clip();
+    x.drawImage(it.img, R.x + R.w / 2 + it.x - dw / 2, R.y + R.h / 2 + it.y - dh / 2, dw, dh);
+    x.restore();
+    if (!colExport && cg && i === colActive){
+      x.save(); x.strokeStyle = '#f5c518'; x.lineWidth = 8; x.strokeRect(R.x + 4, R.y + 4, R.w - 8, R.h - 8); x.restore();
+    }
+  });
+  if (!colExport) divs.forEach(d => drawHandle(x, d, cdrag && cdrag.d.node === d.node));
+}
+let craf = 0;
+function scheduleCollage(){ if (!craf) craf = requestAnimationFrame(() => { craf = 0; renderCollage(); }); }
+function refreshCollageUI(){
+  const n = col.items.length;
+  const list = LAYOUTS[n] || [];
+  if (col.layout >= list.length) col.layout = 0;
+  if (n >= 2 && !col.tree) setTree();
+  if (n < 2) col.tree = null;
+  $('colLayouts').innerHTML = list.length
+    ? list.map((l, i) => `<button class="${i === col.layout ? 'active' : ''}" onclick="setColLayout(${i})">${l.n}</button>`).join('')
+    : '<span class="hint">Add at least 2 photos to see layouts</span>';
+  $('colThumbs').innerHTML = col.items.map((it, i) => `
+    <div class="cthumb"><img src="${esc(it.thumb)}" alt=""><span class="num">${i + 1}</span>
+      <div class="acts"><button onclick="colMove(${i})">◀</button><button onclick="colRemove(${i})">✕</button></div>
+    </div>`).join('') || '<span class="hint">No photos yet</span>';
+  $('v_gap').textContent = col.gap;
+  document.querySelectorAll('#colColors button').forEach(b => b.classList.toggle('active', b.dataset.color === col.color));
+  renderCollage();
+}
+function setColLayout(i){ col.layout = i; setTree(); col.items.forEach(it => { it.s = 1; it.x = 0; it.y = 0; }); refreshCollageUI(); }
+function resetColSizes(){ setTree(); refreshCollageUI(); }
+function colMove(i){ if (i > 0){ [col.items[i - 1], col.items[i]] = [col.items[i], col.items[i - 1]]; refreshCollageUI(); } }
+function colRemove(i){ col.items.splice(i, 1); col.layout = 0; setTree(); refreshCollageUI(); }
+attachHold($('gapDec'), () => { col.gap = clamp(col.gap - 1, 0, 40); refreshCollageUI(); });
+attachHold($('gapInc'), () => { col.gap = clamp(col.gap + 1, 0, 40); refreshCollageUI(); });
+document.querySelectorAll('#colColors button').forEach(b => b.onclick = () => { col.color = b.dataset.color; refreshCollageUI(); });
+
+function cStart(){
+  if (!cpts.size){ cg = null; renderCollage(); return; }
+  const it = col.items[colActive];
+  if (!it){ cg = null; return; }
+  cg = { ...gInfo(cpts), s: it.s, x: it.x, y: it.y };
+  renderCollage();
+}
+function cMove(){
+  if (!cg) return;
+  const i = gInfo(cpts);
+  if (i.n !== cg.n){ cStart(); return; }
+  const it = col.items[colActive], R = computeLayout().rects[colActive];
+  if (!it || !R) return;
+  const rcx = R.x + R.w / 2, rcy = R.y + R.h / 2;
+  const ratio = (cg.n > 1 && cg.d > 0) ? i.d / cg.d : 1;
+  const ns = clamp(cg.s * ratio, 1, 6), k = ns / cg.s;
+  it.s = ns;
+  it.x = i.c.x - rcx - (cg.c.x - rcx - cg.x) * k;
+  it.y = i.c.y - rcy - (cg.c.y - rcy - cg.y) * k;
+  scheduleCollage();
+}
+colCanvas.addEventListener('pointerdown', e => {
+  if (cdrag) return;
+  const p = posOn(colCanvas, e);
+  if (!cpts.size){
+    const d = hitDivider(p);
+    if (d){ cdrag = { d, id: e.pointerId }; colCanvas.setPointerCapture(e.pointerId); renderCollage(); return; }
+    colActive = computeLayout().rects.findIndex(R => R && p.x >= R.x && p.x <= R.x + R.w && p.y >= R.y && p.y <= R.y + R.h);
+    if (colActive < 0) return;
+  }
+  colCanvas.setPointerCapture(e.pointerId); cpts.set(e.pointerId, p); cStart();
+});
+colCanvas.addEventListener('pointermove', e => {
+  if (cdrag && e.pointerId === cdrag.id){
+    const p = posOn(colCanvas, e), d = cdrag.d, gp = col.gap * COL_SCALE;
+    d.node.r = d.dir === 'v'
+      ? clamp((p.x - d.R.x - gp / 2) / (d.R.w - gp), .12, .88)
+      : clamp((p.y - d.R.y - gp / 2) / (d.R.h - gp), .12, .88);
+    scheduleCollage(); return;
+  }
+  if (!cpts.has(e.pointerId)) return;
+  cpts.set(e.pointerId, posOn(colCanvas, e)); cMove();
+});
+['pointerup', 'pointercancel'].forEach(ev => colCanvas.addEventListener(ev, e => {
+  if (cdrag && e.pointerId === cdrag.id){ cdrag = null; renderCollage(); return; }
+  if (!cpts.has(e.pointerId)) return;
+  cpts.delete(e.pointerId); cStart();
+}));
+function useCollage(){
+  if (!col.tree) return toast('Add at least 2 photos');
+  cg = null; colActive = -1; colExport = true; renderCollage();
+  const out = document.createElement('canvas');
+  out.width = colCanvas.width; out.height = colCanvas.height;
+  out.getContext('2d').drawImage(colCanvas, 0, 0);
+  colExport = false; renderCollage();
+  photo = out; ph = { s: 1, x: 0, y: 0 };
+  closeCollage(); render();
+  document.querySelectorAll('.hrow img').forEach(x => x.classList.remove('active'));
+  toast('Collage applied · use Photo mode to adjust');
+}
+
+// ---------- Export (high resolution) ----------
+function exportCanvas(){
+  const sc = +(localStorage.getItem('exportScale') || 2);
+  const out = document.createElement('canvas'); out.width = W * sc; out.height = H * sc;
+  const prev = ctx;
+  ctx = out.getContext('2d');
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  exporting = true;
+  try { render(); } finally { exporting = false; ctx = prev; }
+  return out;
+}
+function getBlob(){
+  return new Promise((res, rej) => {
+    try { exportCanvas().toBlob(b => b ? res(b) : rej(new Error('Export failed')), 'image/jpeg', JPEG_QUALITY); }
+    catch(e){ rej(e); }
+  });
+}
+let dlURL = null;
+async function downloadImage(){
+  let blob;
+  try { blob = await getBlob(); }
+  catch(e){ toast('Cannot export this image. Save it and upload instead.'); return; }
+
+  if (dlURL) URL.revokeObjectURL(dlURL);          // free the previous image's memory
+  dlURL = URL.createObjectURL(blob);
+
+  const sc = +(localStorage.getItem('exportScale') || 2);
+  const size = (blob.size / 1048576).toFixed(1) + ' MB';
+  const link = $('dlLink');
+  link.href = dlURL;
+  link.download = 'update-machi-' + Date.now() + '.jpg';   // unique name every time
+  link.textContent = `Download · ${size}`;
+  $('dlImg').src = dlURL;
+  $('dlInfo').textContent = `${W * sc} × ${H * sc} px · ${size}`;
+  $('dlBox').classList.remove('hidden');
+}
+function closeDl(){ $('dlBox').classList.add('hidden'); }
+$('dlLink').addEventListener('click', () => { toast('Downloading…'); setTimeout(closeDl, 400); });
+async function shareImage(){
+  try{
+    const blob = await getBlob();
+    const file = new File([blob], 'update-machi.jpg', { type: 'image/jpeg' });
+    await copyCaption(true);
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      try { await navigator.share({ files: [file] }); } catch(_){}
+    } else downloadImage();
+  }catch(e){ toast('Cannot export this image. Save it and upload instead.'); }
+}
+async function copyCaption(silent){
+  try{ await navigator.clipboard.writeText($('caption').value); toast(silent ? 'Caption copied · paste it in Instagram' : 'Caption copied'); }
+  catch(_){ toast('Copy failed · long-press to copy'); }
+}
+
+// ---------- Headline editor (tap a word → Highlight / Remove) ----------
+const ed = $('headlineEd'), hlPop = $('hlPop'), hlPopBtn = $('hlPopBtn');
+let headlineAuto = true, edMode = 'hl', hModel = { text: '', mask: [] }, popWord = null;
+
+// Read the editable box into plain text + per-character highlight mask
+function readEditor(){
+  let text = ''; const mask = [];
+  const push = (s, h) => { text += s; for (let i = 0; i < s.length; i++) mask.push(h); };
+  (function walk(node, hl){
+    node.childNodes.forEach(n => {
+      if (n.nodeType === 3) push(n.nodeValue.replace(/\u00A0/g, ' '), hl);
+      else if (n.nodeName === 'BR') push('\n', false);
+      else if (n.nodeType === 1){
+        if (/^(DIV|P)$/.test(n.nodeName) && text && !text.endsWith('\n')) push('\n', false);
+        walk(n, hl || n.classList.contains('hl'));
+      }
+    });
+  })(ed, false);
+  return { text, mask };
+}
+function wrapStars(t){ return t.replace(/^(\s*)([\s\S]*?)(\s*)$/, (m, a, b, c) => b ? `${a}*${b}*${c}` : m); }
+function modelToStars(m){            // internal format used by the image renderer
+  let out = '', i = 0;
+  while (i < m.text.length){
+    const h = m.mask[i]; let j = i;
+    while (j < m.text.length && m.mask[j] === h) j++;
+    const run = m.text.slice(i, j).replace(/\*/g, '');
+    out += h ? run.split('\n').map(wrapStars).join('\n') : run;
+    i = j;
+  }
+  return out;
+}
+function starsToModel(s){
+  let yellow = false, text = ''; const mask = [];
+  String(s || '').split(/(\*)/).forEach(p => {
+    if (p === '*'){ yellow = !yellow; return; }
+    text += p; for (let i = 0; i < p.length; i++) mask.push(yellow && !/\s/.test(p[i]));
+  });
+  return { text, mask };
+}
+// Edit mode HTML (continuous text)
+function modelToHTML(m){
+  let html = '', i = 0;
+  while (i < m.text.length){
+    const h = m.mask[i]; let j = i;
+    while (j < m.text.length && m.mask[j] === h) j++;
+    const e = esc(m.text.slice(i, j)).replace(/\n/g, '<br>');
+    html += h ? `<span class="hl">${e}</span>` : e;
+    i = j;
+  }
+  if (m.text.endsWith('\n')) html += '<br>';
+  return html;
+}
+// Highlight mode HTML (every word is a tappable chip)
+function modelToWordHTML(m){
+  const t = m.text; let html = '', i = 0;
+  while (i < t.length){
+    let j = i;
+    if (/\s/.test(t[i])){
+      while (j < t.length && /\s/.test(t[j])) j++;
+      html += esc(t.slice(i, j)).replace(/\n/g, '<br>');
+    } else {
+      while (j < t.length && !/\s/.test(t[j])) j++;
+      let on = true; for (let k = i; k < j; k++) if (!m.mask[k]){ on = false; break; }
+      html += `<span class="w${on ? ' hl' : ''}" data-s="${i}" data-e="${j}">${esc(t.slice(i, j))}</span>`;
+    }
+    i = j;
+  }
+  if (t.endsWith('\n')) html += '<br>';
+  return html;
+}
+function paint(){ ed.innerHTML = edMode === 'hl' ? modelToWordHTML(hModel) : modelToHTML(hModel); }
+function commitModel(m, repaint = true){
+  hModel = m;
+  $('headline').value = modelToStars(m);
+  if (repaint) paint();
+  scheduleRender();
+}
+function setHeadline(starText, auto){
+  headlineAuto = !!auto;
+  hidePop();
+  commitModel(starsToModel(starText));
+}
+
+// ----- Modes -----
+function setEdMode(m){
+  if (edMode === 'edit') hModel = readEditor();
+  edMode = m;
+  ed.contentEditable = m === 'edit' ? 'true' : 'false';
+  ed.classList.toggle('hlmode', m === 'hl');
+  document.querySelectorAll('#edModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+  $('edHint').textContent = m === 'hl'
+    ? 'Tap any word to highlight or remove the highlight.'
+    : 'Type freely. Enter starts a new line. Switch back to highlight words.';
+  hidePop(); paint();
+  if (m === 'edit'){
+    ed.focus();
+    try{ const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }catch(_){}
+  }
+}
+
+// ----- Edit mode typing -----
+ed.addEventListener('input', () => {
+  if (edMode !== 'edit') return;
+  headlineAuto = false;
+  hModel = readEditor();
+  $('headline').value = modelToStars(hModel);
+  scheduleRender();
+});
+ed.addEventListener('paste', e => {
+  if (edMode !== 'edit') return;
+  e.preventDefault();
+  const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, t);
+});
+ed.addEventListener('keydown', e => {
+  if (edMode === 'edit' && e.key === 'Tab'){ e.preventDefault(); document.execCommand('insertText', false, '\t'); }
+});
+
+// ----- Tap a word → popup -----
+function hidePop(){
+  hlPop.classList.add('hidden'); popWord = null;
+  ed.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel'));
+}
+function showPop(w){
+  ed.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel'));
+  w.classList.add('sel');
+  const on = w.classList.contains('hl');
+  popWord = { s: +w.dataset.s, e: +w.dataset.e, on };
+  hlPopBtn.textContent = on ? 'Remove highlight' : 'Highlight';
+  hlPopBtn.className = on ? 'off' : '';
+  hlPop.classList.remove('hidden');
+  const wrap = $('edWrap').getBoundingClientRect(), r = w.getBoundingClientRect();
+  const pw = hlPop.offsetWidth, phh = hlPop.offsetHeight;
+  let left = r.left - wrap.left + r.width / 2;
+  left = clamp(left, pw / 2 + 4, wrap.width - pw / 2 - 4);
+  let top = r.top - wrap.top - phh - 8;
+  if (top < -4) top = r.bottom - wrap.top + 8;      // not enough room above → show below
+  hlPop.style.left = left + 'px';
+  hlPop.style.top = top + 'px';
+}
+ed.addEventListener('click', e => {
+  if (edMode !== 'hl') return;
+  const w = e.target.closest('.w');
+  if (!w){ hidePop(); return; }
+  if (popWord && popWord.s === +w.dataset.s && !hlPop.classList.contains('hidden')){ hidePop(); return; }
+  showPop(w);
+});
+hlPopBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (!popWord) return;
+  const m = { text: hModel.text, mask: hModel.mask.slice() };
+  for (let i = popWord.s; i < popWord.e; i++) m.mask[i] = !popWord.on;
+  headlineAuto = false;
+  hidePop();
+  commitModel(m);
+});
+ed.addEventListener('scroll', hidePop);
+document.addEventListener('click', e => {
+  if (!hlPop.classList.contains('hidden') && !$('edWrap').contains(e.target)) hidePop();
+});
+
+function clearHighlights(){
+  const base = edMode === 'edit' ? readEditor() : hModel;
+  commitModel({ text: base.text, mask: base.mask.map(() => false) });
+  toast('Highlights cleared');
+}
+
+// Editor highlight colour follows the Style tab colour
+function edColor(){ ed.style.setProperty('--hl', ts.hl); }
+const _syncSteppersOrig = syncSteppers;
+syncSteppers = function(){ _syncSteppersOrig(); edColor(); };
+$('hlColor').addEventListener('input', edColor);
+edColor();
+
+// Pasted news text goes straight onto the image (until you edit the headline yourself)
+function syncHeadlineFromNews(){
+  if (!headlineAuto && $('headline').value.trim()) return;
+  const t = cleanInput($('news').value).replace(/https?:\/\/\S+/g, '').replace(/\*/g, '').replace(/[ \t]+\n/g, '\n').trim();
+  setHeadline(t, true);
+}
+$('news').addEventListener('input', syncHeadlineFromNews);
+
+
+// ---------- In-app confirm ----------
+let cfAction = null;
+function askConfirm(title, text, okLabel, action){
+  $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfOk').textContent = okLabel;
+  cfAction = action; $('confirmBox').classList.remove('hidden');
+}
+function closeConfirm(){ $('confirmBox').classList.add('hidden'); cfAction = null; }
+$('cfOk').onclick = () => { const a = cfAction; closeConfirm(); if (a) a(); };
+
+// ---------- New post (clear everything) ----------
+function newPost(){
+  const hasWork = ['news', 'context', 'caption', 'headline'].some(id => $(id) && $(id).value.trim()) || photo;
+  if (!hasWork){ doNewPost(); return; }
+  askConfirm('Start a new post?', 'This clears the news, context, headline, images and caption. Your keys and text style stay.', 'Clear all', doNewPost);
+}
+function doNewPost(){
+  const val  = id => { const el = $(id); if (el) el.value = ''; };
+  const hide = id => { const el = $(id); if (el) el.classList.add('hidden'); };
+  const html = id => { const el = $(id); if (el) el.innerHTML = ''; };
+  try{
+    ['news', 'context', 'xUrl', 'titleText', 'caption', 'photoFile', 'colFiles'].forEach(val);
+    xData = null;
+    const xs = $('xStatus'); if (xs){ xs.textContent = ''; xs.className = 'status'; }
+    hide('xPreview'); html('xImgs');
+    setHeadline('', true);
+    hide('optBox'); html('headlineOptions');
+    const tOn = $('titleOn'); if (tOn) tOn.checked = false; hide('titleBox');
+    hide('sourcesBox'); html('sources');
+    hide('suggestBox'); html('imgGroups'); html('imgLinks');
+    allImgs = []; photo = null; ph = { s: 1, x: 0, y: 0 };
+    col.items = []; col.tree = null; col.layout = 0; col.gap = 0; col.color = '#FFFFFF';
+  }catch(e){ console.warn('newPost:', e); }
+  setStatus(''); setSource('text'); setMode('lock'); switchTab('news'); render();
+  window.scrollTo({ top: 0 });
+  toast('Ready for a new post');
+}
+// Stop the browser from re-filling old text after a reload
+document.querySelectorAll('textarea, input[type=text], input[type=url]').forEach(el => el.setAttribute('autocomplete', 'off'));
+
+
+// ---------- Start ----------
+document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', svg(el.dataset.icon)));
+setBusy(false);
+buildSteppers('steppers', ['size', 'cy', 'cx', 'width', 'lh']);
+buildSteppers('titleSteppers', ['titleSize']);
+syncSteppers(); updateKeySwitch(); setMode('lock'); refreshModelSelect();
+Promise.all([document.fonts.load('700 34px Poppins'), document.fonts.load('800 46px Poppins')]).then(() => {
+  loadTemplate(localStorage.getItem('tpl') || 'template.png');
+});
+if (!getKeys()[0] && !getKeys()[1]) setTimeout(openSettings, 400);
+</script>
+</body>
+</html>
