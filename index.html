@@ -133,7 +133,17 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
 .photoGrid a,#articleLinks a{display:block;padding:5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .photoGrid a{font-size:11px}
 #articleLinks img{float:left;width:54px;height:42px;object-fit:cover;border-radius:6px;margin-right:8px}
-#relatedGrid .sec{text-transform:none;letter-spacing:0;color:var(--text);font-size:13px}
+.personGroup{padding:12px 0;border-top:1px solid var(--line-2)}
+.personName{font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.personGroup .photoGrid:empty,.profiles:empty,.pressPhotos:empty{display:none}
+.profiles,.searchSources{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.personGroup a{font-size:12px;text-decoration:none;overflow-wrap:anywhere}
+.profiles a,.searchSources a{padding:7px 9px;color:var(--text);background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px}
+.profiles .direct{color:var(--accent)}
+.profiles small{width:100%;font-size:11px;color:var(--muted)}
+.pressPhotos a{display:block;color:var(--muted);margin-top:9px}
+#webSources .sec{margin-bottom:6px}
+#openSources{font:inherit;color:var(--accent);background:none;border:0;padding:7px 0;cursor:pointer}
 #articleLinks a{color:var(--text);border-bottom:1px solid var(--line);padding:8px 0}
 #articleLinks small{color:var(--muted);display:block;font-size:11px}
 #coverage{margin-bottom:14px}
@@ -319,6 +329,7 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
       <a id="hdRecent" target="_blank" rel="noopener noreferrer">Past week ↗</a>
       <a id="hdInsta" target="_blank" rel="noopener noreferrer">Instagram posts ↗</a>
       <a id="hdLarge" target="_blank" rel="noopener noreferrer">Large images ↗</a>
+      <button id="openSources" type="button">People &amp; sources ↓</button>
       <a id="hdX" target="_blank" rel="noopener noreferrer">X ↗</a>
     </div>
     <div id="coverage" class="hidden">
@@ -329,7 +340,10 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
     <p class="hint" id="hdStatus" role="status"></p>
     <div id="hdGrid" class="photoGrid"></div>
     <button class="btn btn-secondary hidden" id="hdMore" type="button">Show more HD photos</button>
-    <div id="relatedGrid"></div>
+    <div class="hidden" id="webSources">
+      <div class="sec">Search the web</div>
+      <div id="relatedGrid"></div>
+    </div>
   </section>
 
   <!-- CAPTION -->
@@ -1427,11 +1441,11 @@ function photoScore(i,state){
   if (!isHD(i.width,i.height) || !/^https:\/\//i.test(i.url)) return 0;
   const title = words(i.title), desc = words(i.description).slice(0,400);
   if (/\b(logo|signature|icon|diagram|map|flag|seal|emblem|symbol|autograph|statue|waxwork|fanart|ai generated|midjourney|illustration)\b/.test(title)) return 0;
-  const name = subjectKey(state.name);
+  const name = subjectKey(state.profile?.name || state.name);
   if (!name) return 0;
   const category = (i.categories || []).some(c => words(c)===name ||
     (state.cat && words(c)===words(state.cat) && matches(c,name)));
-  const inTitle = matches(title,name);
+  const inTitle = matches(title,name) || state.profile?.aliases.some(alias=>hasPhrase(title,alias));
   const inDescription = hasPhrase(desc,name) && desc.indexOf(name)<95;
   if (!inTitle && !category && !inDescription) return 0;
   if (state.singlePerson && !category && (state.cat || !matches(title+' '+desc,state.lookup))) return 0;
@@ -1446,7 +1460,7 @@ function resetHD(){
   storyQuery=''; storySources=[]; articleData=null; alternates=[];
   for (const id of ['hdGrid','hdTerms','hdStatus','articlePhotos','articleLinks','relatedGrid']) $(id).replaceChildren();
   $('hdQuery').value='';
-  for (const id of ['hdMore','photoLinks','coverage']) $(id).classList.add('hidden');
+  for (const id of ['hdMore','photoLinks','coverage','webSources']) $(id).classList.add('hidden');
 }
 function loadSuggestions(subjects,gq,sources){
   resetHD();
@@ -1515,12 +1529,17 @@ function appendPhoto(i,state,target=$('hdGrid')){
     const index=gallery.indexOf(item);
     if (index>=0) gallery.splice(index,1);
     if (target===$('hdGrid') && !gallery.length && !state.busy) $('hdStatus').textContent='No previews available. Try the source searches above.';
-    if (!target.children.length && target.parentElement=== $('relatedGrid')){ target.previousElementSibling.remove(); target.remove(); }
+
   };
   img.onerror=()=>{
     const backup=proxy(i.url)+'&w=330';
-    if (img.src!==backup){ item.thumb=img.src=backup; return; }
+    if (img.crossOrigin && img.src!==backup){ item.thumb=img.src=backup; return; }
+    if (img.crossOrigin){ img.removeAttribute('crossorigin'); item.thumb=img.src=thumb; return; }
     button.dropPhoto();
+  };
+  img.crossOrigin='anonymous';
+  img.onload=()=>{
+    if(hdSearch===state && repeatedPreview(state,img)) button.dropPhoto();
   };
   img.src=thumb;
   target.append(tile);
@@ -1577,6 +1596,8 @@ async function showCoverage(state){
 }
 function subjectSearch(q){
   const subject=hdSubjects.find(s=>words(s.name)===words(q));
+  const profile=publicPerson(q);
+  if (profile) return {q,name:profile.name,lookup:profile.name,cat:profile.term==='Chiyaan'?'Vikram (actor)':cleanTerm(subject?.commons),profile};
   const singlePerson=subject?.type==='person' && !words(q).includes(' ');
   const lookup=singlePerson && matches(subject.query,q) ? cleanTerm(subject.query) : q;
   const cat=subject?.commons && matches(subject.commons,q) ? cleanTerm(subject.commons) : '';
@@ -1592,20 +1613,164 @@ function byDate(items){
   }
   return first.concat(rest);
 }
-async function relatedPhotos(state){
-  if (!state.story || hdSearch!==state) return;
-  const people=hdSubjects.filter(s=>s.type==='person' && words(s.name)!==words(state.q)).slice(0,3);
-  await Promise.allSettled(people.map(async person=>{
-    const config=subjectSearch(cleanTerm(person.name));
-    const data=await (config.cat ? hdCategory(config.cat,'') : hdCommons(config.lookup,0));
-    if (hdSearch!==state) return;
-    const hits=data.items.map(i=>({...i,score:photoScore(i,config)})).filter(i=>i.score && !state.seen.has(photoKey(i.url)));
-    if (!hits.length) return;
-    const heading=document.createElement('div'),grid=document.createElement('div');
-    heading.className='sec'; heading.textContent='General photos · '+config.name;
-    grid.className='photoGrid'; $('relatedGrid').append(heading,grid);
-    for (const i of byDate(hits).slice(0,6)) appendPhoto(i,state,grid);
-  }));
+// Known public profiles and spelling variants. Never infer handles from a name.
+const publicPeople=[
+  {name:'Chiyaan Vikram',aliases:['sian vikram','chiyan vikram','chiyaan vikram','vikram actor','actor vikram','விக்ரம்','சியான் விக்ரம்'],
+    instagram:'the_real_chiyaan',x:'chiyaan',term:'Chiyaan',gallery:'https://chennaieditor.com/chiyaanvikram/'},
+  {name:'Ishari K Ganesh',aliases:['ishari ganesh','ishari k ganesh','isari ganesh','isari k ganesh','ஐசரி கணேஷ்','ஐசரி கே கணேஷ்'],
+    x:'IshariKGanesh',studio:'velsfilmintl',term:'Ishari'}
+];
+function publicPerson(name){
+  const key=words(name).replace(/^(dr|producer|actor|director|mr) /,'').replace(/^dr /,'');
+  if (key==='vikram' && (hdSubjects.some(s=>s.type==='person' && words(s.name)==='vikram' && /actor|chiyaan/i.test(s.query+' '+s.commons)) || /chiyaan|ishari|sian vikram/i.test(storyQuery))) return publicPeople[0];
+  return publicPeople.find(p=>p.aliases.includes(key) || p.aliases.some(a=>a.replace(/ /g,'')===key.replace(/ /g,'')));
+}
+const profileRequests=new Map();
+async function socialProfiles(name){
+  const base='https://www.wikidata.org/w/api.php?origin=*&format=json&';
+  const response=await getJSON(base+'action=wbsearchentities&language=en&search='+enc(name),6500);
+  const people=(response.search || []).filter(p=>/^Q\d+$/.test(p.id) &&
+    [p.label,...(p.aliases || [])].some(n=>words(n)===words(name)) &&
+    !/disambiguation|fictional|character|film series/i.test(p.description || ''));
+  if (!people.length || people.length>5) return {};
+  const data=await getJSON(base+'action=wbgetentities&props=claims&ids='+people.map(p=>p.id).join('%7C'),6500);
+  const humans=people.filter(p=>data.entities?.[p.id]?.claims?.P31?.some(s=>s.mainsnak.datavalue?.value?.id==='Q5'));
+  if (humans.length!==1) return {};
+  const person=humans[0],claims=data.entities[person.id].claims;
+  function current(prop,pattern){
+    const values=(claims[prop] || []).filter(s=>s.rank!=='deprecated' && !s.qualifiers?.P582)
+      .map(s=>s.mainsnak?.datavalue?.value).filter(v=>typeof v==='string' && pattern.test(v));
+    return new Set(values).size===1 ? values[0] : '';
+  }
+  return {instagram:current('P2003',/^[\w.]{1,30}$/),x:current('P2002',/^\w{1,15}$/),description:person.description};
+}
+function webLink(parent,url,label,accent=false){
+  const a=document.createElement('a');
+  a.target='_blank'; a.rel='noopener noreferrer'; a.href=url; a.textContent=label+' ↗';
+  if(accent) a.className='direct';
+  parent.append(a);
+}
+function addProfiles(box,profile){
+  if(profile.instagram) webLink(box,'https://www.instagram.com/'+profile.instagram+'/','Instagram @'+profile.instagram,true);
+  if(profile.x) webLink(box,'https://x.com/'+profile.x+'/media','X @'+profile.x,true);
+  if(profile.studio) webLink(box,'https://www.instagram.com/'+profile.studio+'/','Studio IG @'+profile.studio,true);
+  if(profile.gallery) webLink(box,profile.gallery,'Photo gallery');
+  if(profile.description && box.children.length){
+    const detail=document.createElement('small');
+    detail.textContent='Wikidata · '+profile.description;
+    box.prepend(detail);
+  }
+}
+function personRow(state,config,root){
+  const person=config.profile, name=person?.name || config.name;
+  const section=document.createElement('section');
+  section.className='personGroup';
+  section.innerHTML='<div class="personName"></div><div class="photoGrid"></div><div class="profiles"></div><div class="searchSources"></div><div class="pressPhotos"></div>';
+  section.querySelector('.personName').textContent=name;
+  const accounts=section.querySelector('.profiles'),links=section.querySelector('.searchSources');
+  if(person) addProfiles(accounts,person);
+  else if(words(name).includes(' ')){
+    if(!profileRequests.has(name)) profileRequests.set(name,socialProfiles(name).catch(()=>({})));
+    profileRequests.get(name).then(info=>{ if(state===hdSearch) addProfiles(accounts,info); });
+  }
+  const q=person?.name || config.lookup;
+  webLink(links,gImg(q)+'&tbs=qdr:m,isz:l','HD · past month');
+  webLink(links,'https://www.google.com/search?q='+enc('site:instagram.com '+q+' (inurl:/p/ OR inurl:/reel/)')+'&tbs=qdr:m','Instagram posts');
+  webLink(links,'https://x.com/search?q='+enc((person?.x?'from:'+person.x:q)+' filter:images')+'&f=live','Latest on X');
+  webLink(links,'https://www.bing.com/images/search?q='+enc(q)+'&qft='+enc('+filterui:imagesize-large'),'Bing HD');
+  root.append(section);
+  return section;
+}
+async function pressPhotos(config,host,label){
+  const q=config.profile?.term || config.name;
+  const url='https://'+host+'/wp-json/wp/v2/media?search='+enc(q)+'&per_page=25';
+  const rows=await getJSON(url,8500);
+  if(!Array.isArray(rows)) return [];
+  const keys=[config.name,...(config.profile?.aliases || [])].map(n=>words(n).replace(/ /g,'')).filter(n=>n.length>=5);
+  return rows.flatMap(r=>{
+    const title=words(r.title?.rendered || r.slug).replace(/ /g,'');
+    if(!keys.some(n=>title.includes(n)) || !/^https:\/\//i.test(r.source_url) ||
+        !/^image\/(jpeg|png|webp)$/.test(r.mime_type) || !r.media_details) return [];
+    const {width,height,sizes}=r.media_details;
+    return [{title:r.title.rendered,url:r.source_url,thumburl:sizes?.medium?.source_url,
+      width,height,descriptionurl:r.link,source:label,date:photoDate(r.date),score:5}];
+  });
+}
+async function fillPerson(state,config,section,main){
+  const grid=section.querySelector('.photoGrid'),press=section.querySelector('.pressPhotos');
+  const jobs=[pressPhotos(config,'chennaieditor.com','Chennai Editor'),pressPhotos(config,'www.onlykollywood.com','Only Kollywood')];
+  if(!main){
+    jobs.push(hdCommons(config.lookup,0).then(r=>r.items),hdOpenverse(config.lookup,1).then(r=>r.items));
+    if(config.cat) jobs.push(hdCategory(config.cat,'').then(r=>r.items));
+  }
+  const results=await Promise.allSettled(jobs);
+  if(hdSearch!==state) return;
+  const hits=[],links=new Set(),smaller=[];
+  const cutoff=new Date(Date.now()-365*86400000).toISOString().slice(0,10);
+  for (const [i,result] of results.entries()){
+    if(result.status!=='fulfilled') continue;
+    for(const item of result.value){
+      if(i<2){
+        if(isHD(item.width,item.height)) hits.push(item);
+        else if(item.date>=cutoff && item.width>=720 && item.height>=360) smaller.push(item);
+      }else{
+        const score=photoScore(item,config);
+        if(score) hits.push({...item,score});
+      }
+    }
+  }
+  for(const item of smaller.sort((a,b)=>b.date.localeCompare(a.date))){
+    if(links.size>=3) break;
+    if(links.has(item.source+item.date)) continue;
+    links.add(item.source+item.date);
+    webLink(press,item.url,item.source+' · '+item.date+' · '+item.width+'×'+item.height);
+  }
+  for(const item of byDate(hits)){
+    if(grid.childElementCount>=6) break;
+    appendPhoto(item,state,grid);
+  }
+}
+function relatedPhotos(state){
+  if(hdSearch!==state) return;
+  const root=$('relatedGrid');
+  const people=hdSubjects.filter(s=>s.type==='person');
+  const named=people.some(s=>words(s.name)===words(state.q)) || state.profile;
+  const group=state.story || named ? people.map(s=>s.name) : [];
+  $('openSources').textContent=group.length || named ? 'People & sources ↓' : 'More sources ↓';
+  if(named || !group.length) group.unshift(state.q);
+  const seen=new Set();
+  for (const name of group.slice(0,6)){
+    const config=subjectSearch(cleanTerm(name));
+    const key=words(config.profile?.name || config.name);
+    if(!key || seen.has(key)) continue;
+    seen.add(key);
+    const section=personRow(state,config,root);
+    fillPerson(state,config,section,key===words(state.profile?.name || state.name));
+  }
+  if(root.children.length) $('webSources').classList.remove('hidden');
+}
+// Compare downsampled previews as well as URLs to catch renamed copies.
+function repeatedPreview(state,img){
+  if(!img.naturalWidth) return false;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=12;
+  const c=canvas.getContext('2d');
+  c.imageSmoothingQuality='high';
+  c.drawImage(img,0,0,12,12);
+  let pixels;
+  try{ pixels=c.getImageData(0,0,12,12).data; }catch(_){ return false; }
+  const ratio=img.naturalWidth/img.naturalHeight;
+  for(const prev of state.previews){
+    if(Math.abs(prev.ratio/ratio-1)>.04) continue;
+    let diff=0;
+    for(let j=0;j<pixels.length;j+=4){
+      for(let channel=0;channel<3;channel++) diff+=Math.abs(prev.pixels[j+channel]-pixels[j+channel]);
+      if(diff>12*12*3*5) break;
+    }
+    if(diff<=12*12*3*5) return true;
+  }
+  state.previews.push({pixels,ratio});
+  return false;
 }
 function searchHD(value){
   const q=cleanTerm(value);
@@ -1615,11 +1780,12 @@ function searchHD(value){
   hdPhotos=[]; allImgs=[];
   for (const id of ['hdGrid','articlePhotos','articleLinks','relatedGrid']) $(id).replaceChildren();
   $('coverage').classList.add('hidden');
-  const state=hdSearch={...config,story:words(q)===words(storyQuery),
+  const state=hdSearch={...config,previews:[],story:words(q)===words(storyQuery),
     commons:0,category:config.cat?'':null,openverse:1,seen:new Set(),pending:[],busy:false};
   markHDTerm(); externalPhotos(config.lookup);
   showCoverage(hdSearch);
-  moreHD().then(()=>relatedPhotos(state));
+  relatedPhotos(state);
+  moreHD();
 }
 async function moreHD(){
   const state=hdSearch;
@@ -1666,6 +1832,10 @@ async function moreHD(){
 }
 $('hdForm').onsubmit=e=>{ e.preventDefault(); searchHD($('hdQuery').value); };
 $('hdMore').onclick=moreHD;
+$('openSources').onclick=()=>{
+  const y=$('webSources').getBoundingClientRect().top-$('stage').getBoundingClientRect().bottom-8;
+  window.scrollBy({top:y,behavior:'smooth'});
+};
 
 // ---------- COLLAGE ----------
 const col = { items: [], layout: 0, tree: null, gap: 0, color: '#FFFFFF' };
