@@ -119,6 +119,22 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
 .hrow::-webkit-scrollbar{display:none}
 .hrow img{width:96px;height:96px;flex-shrink:0;object-fit:cover;border-radius:8px;border:2px solid transparent;background:var(--surface-2);cursor:pointer}
 .hrow img.active{border-color:var(--accent)}
+#hdForm input{min-width:0}
+#hdTerms{display:flex;gap:7px;overflow-x:auto;padding:9px 0 4px;scrollbar-width:thin}
+#hdTerms:empty,#hdStatus:empty,#hdGrid:empty{display:none}
+#hdTerms button{max-width:90%;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:18px;padding:8px 12px;cursor:pointer}
+#hdTerms button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#hdGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;margin-top:10px}
+.hdPick{display:block;width:100%;padding:0;position:relative;border:2px solid transparent;border-radius:9px;overflow:hidden;cursor:pointer;background:var(--bg)}
+.hdPick img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%}
+.hdPick span{position:absolute;bottom:0;left:0;right:0;padding:14px 0 4px;background:linear-gradient(transparent,#000d);color:white;font:600 11px system-ui}
+.hdPick[aria-pressed=true]{border-color:var(--accent)}
+.hdPick[aria-busy=true]{opacity:.5}
+#hdGrid a,#hdLarge{display:block;color:var(--muted);font-size:12px;text-decoration:none;padding:4px 0}
+#hdGrid a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hdLarge{color:var(--accent);text-align:center;margin-top:8px;overflow-wrap:anywhere}
+#hdMore{margin-top:10px}
+#hdStatus{color:var(--muted)}
 .qrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
 .qrow span{font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qbtns{display:flex;gap:6px}
@@ -293,6 +309,16 @@ input[type=color]{width:54px;height:36px;border:1px solid var(--line-2);border-r
       <button class="btn btn-secondary" onclick="openCollage()" data-icon="grid"><span>Make a collage</span></button>
     </div>
     <input type="file" id="photoFile" accept="image/*" hidden>
+    <div class="sec"><label for="hdQuery">More HD photos</label></div>
+    <form id="hdForm" class="inline">
+      <input id="hdQuery" type="text" maxlength="120" placeholder="Actor, person or keyword" enterkeyhint="search" required>
+      <button class="btn btn-primary btn-sm" type="submit">Search</button>
+    </form>
+    <div id="hdTerms"></div>
+    <p class="hint" id="hdStatus" role="status"></p>
+    <div id="hdGrid"></div>
+    <button class="btn btn-secondary hidden" id="hdMore" type="button">Show more HD photos</button>
+    <a class="hidden" id="hdLarge" target="_blank" rel="noopener noreferrer"></a>
     <div id="suggestBox" class="hidden">
       <div class="sec" style="margin-top:20px">Suggested images</div>
       <div id="imgGroups"></div>
@@ -533,6 +559,7 @@ function resetCurrent(){
   else toast('Select Photo or Text mode first');
 }
 function switchTab(name){
+  if (name === 'photo') showHDTerms();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.panel === name));
   window.scrollTo({ top: 0 });
@@ -671,12 +698,34 @@ $('tplFile').onchange = e => {
 };
 
 // ---------- Photo ----------
-function setPhoto(src, cors, fallback){
-  const img = new Image();
-  if (cors) img.crossOrigin = 'anonymous';
-  img.onload = () => { photo = img; ph = { s: 1, x: 0, y: 0 }; render(); toast('Photo applied · use Photo mode to adjust'); };
-  img.onerror = () => fallback ? setPhoto(fallback, true) : toast('Could not load image. Save it and upload instead.');
-  img.src = src;
+let photoRequest = 0;
+function clearHDSelection(){
+  document.querySelectorAll('.hdPick[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+}
+async function setPhoto(src, cors, fallback, hdButton){
+  const request = ++photoRequest;
+  if (hdButton) hdButton.setAttribute('aria-busy','true');
+  try{
+    const img = await loadImg(src, cors, fallback);
+    if (request !== photoRequest) return;
+    if (hdButton && !isHD(img.naturalWidth, img.naturalHeight)){
+      hdButton.parentElement.remove();
+      toast('This file is below 1080 px. Choose another photo.');
+      return;
+    }
+    clearHDSelection();
+    if (hdButton){
+      document.querySelectorAll('.hrow img, .grid img').forEach(x => x.classList.remove('active'));
+      hdButton.setAttribute('aria-pressed','true');
+    }
+    photo = img; ph = { s: 1, x: 0, y: 0 }; render();
+    toast('Photo applied · use Photo mode to adjust');
+  }catch(_){
+    if (request === photoRequest) toast(hdButton ? 'Open the source below the photo to save it manually.' : 'Could not load image. Save it and upload instead.');
+  }finally{
+    if (hdButton) hdButton.removeAttribute('aria-busy');
+    if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+  }
 }
 $('photoFile').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
@@ -1315,7 +1364,7 @@ async function getJSON(url, ms = 10000){
   finally { clearTimeout(t); }
 }
 function wmItem(ii){
-  return { thumb: ii.thumburl || ii.url, src: ii.thumburl ? ii.thumburl.replace(/\/\d+px-/, '/1280px-') : ii.url, fallback: proxy(ii.url) + '&w=1600' };
+  return { original: ii.url, thumb: ii.thumburl || ii.url, src: ii.thumburl ? ii.thumburl.replace(/\/\d+px-/, '/1280px-') : ii.url, fallback: proxy(ii.url) + '&w=1600' };
 }
 function filterWM(d){
   return Object.values(d.query?.pages || {})
@@ -1326,7 +1375,7 @@ async function wikiResolve(q){
   const d = await getJSON(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch=${enc(q)}&prop=pageimages&piprop=thumbnail|original&pithumbsize=330`);
   const p = Object.values(d.query?.pages || {})[0];
   if (!p) return null;
-  const lead = p.thumbnail ? { thumb: p.thumbnail.source, src: p.thumbnail.source.replace(/\/\d+px-/, '/1280px-'),
+  const lead = p.thumbnail ? { original: p.original?.source, thumb: p.thumbnail.source, src: p.thumbnail.source.replace(/\/\d+px-/, '/1280px-'),
                                fallback: p.original ? proxy(p.original.source) + '&w=1600' : proxy(p.thumbnail.source) } : null;
   return { title: p.title, lead };
 }
@@ -1343,7 +1392,7 @@ async function openverse(q){
   const d = await getJSON(`https://api.openverse.org/v1/images/?q=${enc(q)}&page_size=10&mature=false`);
   return (d.results || [])
     .filter(r => r.url && (!r.width || r.width >= 600))
-    .map(r => ({ thumb: r.thumbnail || r.url, src: proxy(r.url) + '&w=1600', fallback: r.url }));
+    .map(r => ({ original: r.url, thumb: r.thumbnail || r.url, src: proxy(r.url) + '&w=1600', fallback: r.url }));
 }
 // Main photo (og:image) from the news articles found by web search
 async function newsPhotos(sources){
@@ -1387,6 +1436,10 @@ function renderQuickLinks(gq){
     </div>`).join('');
 }
 async function loadSuggestions(subjects, gq, sources){
+  resetHD();
+  const generation = ++suggestionGeneration;
+  hdSubjects = subjects;
+  if (document.querySelector('[data-panel="photo"].active')) showHDTerms();
   $('suggestBox').classList.remove('hidden');
   renderQuickLinks(gq);
   $('imgGroups').innerHTML = '<p class="hint">Finding images…</p>';
@@ -1395,6 +1448,7 @@ async function loadSuggestions(subjects, gq, sources){
     newsPhotos(sources).catch(() => []),
     ...subjects.slice(0, 5).map(s => fetchSubject(s).catch(() => ({ ...s, items: [] })))
   ]);
+  if (generation !== suggestionGeneration) return;
   const all = [];
   if (news.length) all.push({ name: 'From news articles', type: 'news', items: news, query: gq[0] || '' });
   all.push(...groups.filter(grp => grp.items.length));
@@ -1416,6 +1470,148 @@ async function loadSuggestions(subjects, gq, sources){
     img.onerror = () => img.remove();
   });
 }
+
+// ---------- Extra HD photos ----------
+let suggestionGeneration = 0, hdSubjects = [], hdPhotos = [], hdSearch = null, hdContext = '';
+const isHD = (w,h) => w >= 1080 && h >= 1080;
+const cleanTerm = q => String(q || '').replace(/\s+/g,' ').trim().slice(0,120);
+const termKey = q => cleanTerm(q).toLowerCase();
+function resetHD(){
+  hdSubjects = []; hdPhotos = []; hdSearch = null; hdContext = '';
+  $('hdTerms').replaceChildren(); $('hdGrid').replaceChildren();
+  $('hdQuery').value = ''; $('hdStatus').textContent = '';
+  $('hdLarge').classList.add('hidden'); $('hdMore').classList.add('hidden');
+}
+function showHDTerms(){
+  // The word editor stores multiword highlights as *Kamal* *Haasan*.
+  const highlights = [...$('headline').value.matchAll(/\*([^*\n]+)\*(?:[ \t]+\*[^*\n]+\*)*/g)]
+    .map(m => cleanTerm(m[0].replace(/\*/g,'')).replace(/[’']s$/i,''))
+    .filter(q => /\p{L}/u.test(q) && !/^[₹$€\d]/.test(q) && q.split(' ').length <= 7);
+  const people = hdSubjects.filter(s => s.type === 'person').map(s => cleanTerm(s.name));
+  const names = hdSubjects.map(s => cleanTerm(s.name));
+  const matching = people.filter(n => highlights.some(h => termKey(h).includes(termKey(n))));
+  const list = new Map();
+  const specifics = hdSubjects.filter(s => s.type === 'person').map(s => cleanTerm(s.query));
+  for (const q of [...matching,...people,...highlights,...names,...specifics]){
+    if (q && !list.has(termKey(q))) list.set(termKey(q),q);
+  }
+  $('hdTerms').replaceChildren();
+  for (const q of list.values()){
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = q;
+    b.onclick = () => searchHD(q);
+    $('hdTerms').append(b);
+  }
+  const context = JSON.stringify([highlights,names]);
+  if (list.size && context !== hdContext) searchHD(list.values().next().value);
+  hdContext = context;
+  markHDTerm();
+}
+function markHDTerm(){
+  for (const b of $('hdTerms').children)
+    b.setAttribute('aria-pressed',String(termKey(b.textContent) === termKey(hdSearch?.q)));
+}
+function photoKey(url){
+  try {
+    const u = new URL(url);
+    return decodeURIComponent(u.pathname).replace('/thumb/','/').replace(/\/\d+px-[^/]+$/,'').toLowerCase();
+  }catch(_){ return url; }
+}
+async function hdCommons(q, offset){
+  const terms = q + ' filetype:bitmap filew:>1079 fileh:>1079';
+  const d = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=' + enc(terms) + '&prop=imageinfo&iiprop=url%7Cmime%7Csize&iiurlwidth=330' + (offset ? '&gsroffset=' + offset : ''));
+  if (d.error) throw new Error('Commons unavailable');
+  const items = Object.values(d.query?.pages || {}).sort((a,b) => a.index-b.index)
+    .map(p => ({...p.imageinfo?.[0], title:p.title.replace(/^File:/,''), source:'Commons'}))
+    .filter(i => /image\/(jpeg|png|webp)/.test(i.mime));
+  return {items, next:d.continue?.gsroffset};
+}
+async function hdOpenverse(q, page){
+  const d = await getJSON('https://api.openverse.org/v1/images/?q=' + enc(q) + '&page_size=20&mature=false' + (page > 1 ? '&page=' + page : ''));
+  if (!Array.isArray(d.results)) throw new Error('Openverse unavailable');
+  return {next:page < d.page_count ? page+1 : null, items:d.results.map(i => ({
+    url:i.url, thumburl:i.thumbnail, title:i.title || q, width:i.width, height:i.height,
+    descriptionurl:i.foreign_landing_url, source:'Openverse'
+  }))};
+}
+function addHDPhotos(state, limit){
+  const existing = new Set(allImgs.map(i => photoKey(i.original || i.src)));
+  function rank(i){
+    return (existing.has(photoKey(i.url)) ? 0 : 4) + (termKey(i.title).replace(/_/g,' ').includes(termKey(state.q)) ? 2 : 0) + (i.height >= i.width ? 1 : 0);
+  }
+  state.pending.sort((a,b) => rank(b)-rank(a));
+  while (state.pending.length && limit > 0){
+    const i = state.pending.shift();
+    if (!isHD(i.width,i.height) || !/^https:\/\//i.test(i.url) || /\b(logo|signature|icon|diagram|map|flag|seal|emblem|symbol)\b/i.test(i.title)) continue;
+    const key = photoKey(i.url);
+    if (state.seen.has(key)) continue;
+    state.seen.add(key);
+    limit--;
+    const thumb = /^https:\/\//i.test(i.thumburl) ? i.thumburl : proxy(i.url)+'&w=330';
+    const link = /^https:\/\//i.test(i.descriptionurl) ? i.descriptionurl : i.url;
+    const item = {thumb,src:i.url,fallback:proxy(i.url)+'&w=2560&h=2560&fit=inside&we'};
+    hdPhotos.push(item);
+    const tile = document.createElement('div');
+    tile.innerHTML = '<button type="button" class="hdPick" aria-pressed="false"><img loading="lazy"><span></span></button><a target="_blank" rel="noopener noreferrer"></a>';
+    const img = tile.querySelector('img'), button = tile.querySelector('button'), linkEl = tile.querySelector('a');
+    img.alt = i.title; button.title = i.title;
+    tile.querySelector('span').textContent = i.width+' × '+i.height;
+    linkEl.href = link; linkEl.textContent = i.source + ' ↗';
+    button.onclick = () => setPhoto(item.src, true, item.fallback, button);
+    img.onerror = () => {
+      const backup = proxy(i.url)+'&w=330';
+      if (img.src !== backup){ item.thumb = img.src = backup; return; }
+      if (state !== hdSearch) return;
+      tile.remove(); hdPhotos = hdPhotos.filter(x => x !== item);
+      if (!hdPhotos.length) $('hdStatus').textContent = 'Previews unavailable. Try the large image search below.';
+    };
+    img.src = thumb;
+    $('hdGrid').append(tile);
+  }
+}
+function searchHD(value){
+  const q = cleanTerm(value);
+  if (!q) return $('hdQuery').focus();
+  $('hdQuery').value = q;
+  hdPhotos = []; $('hdGrid').replaceChildren();
+  hdSearch = {q, commons:0, openverse:1, seen:new Set(), pending:[], busy:false};
+  markHDTerm();
+  $('hdLarge').href = gImg(q)+'&tbs=isz:l';
+  $('hdLarge').textContent = 'Find large images of '+q+' on Google ↗';
+  $('hdLarge').classList.remove('hidden');
+  moreHD();
+}
+async function moreHD(){
+  const state = hdSearch;
+  if (!state || state.busy) return;
+  state.busy = true;
+  $('hdMore').classList.add('hidden');
+  $('hdStatus').textContent = 'Finding HD photos of '+state.q+'…';
+  const before = hdPhotos.length;
+  let failed = false;
+  if (!state.pending.length){
+    const sources = [['commons',hdCommons],['openverse',hdOpenverse]].filter(([key]) => state[key] != null);
+    await Promise.all(sources.map(async ([key,find]) => {
+      try {
+        const {items,next} = await find(state.q,state[key]);
+        if (hdSearch !== state) return;
+        state[key] = next;
+        state.pending.push(...items.filter(i => isHD(i.width,i.height) && !state.seen.has(photoKey(i.url))));
+        if (hdPhotos.length === before) addHDPhotos(state,6);
+      }catch(_){ failed = true; state[key] = null; }
+    }));
+  }
+  if (hdSearch !== state) return;
+  addHDPhotos(state,before+12-hdPhotos.length);
+  state.busy = false;
+  const more = state.pending.length || state.commons != null || state.openverse != null;
+  $('hdMore').classList.toggle('hidden', !more);
+  $('hdStatus').textContent = hdPhotos.length > before ? 'At least 1080 px on both sides. Tap a photo to use it.'
+    : failed ? 'Some sources were unavailable. Try again or search Google below.'
+    : 'No more HD matches on this page. Try another name or the links below.';
+}
+$('hdForm').onsubmit = e => { e.preventDefault(); searchHD($('hdQuery').value); };
+$('hdMore').onclick = moreHD;
 
 // ---------- COLLAGE ----------
 const col = { items: [], layout: 0, tree: null, gap: 0, color: '#FFFFFF' };
@@ -1463,7 +1659,7 @@ $('colFiles').onchange = async e => {
   e.target.value = '';
 };
 function buildColPicker(){
-  colWeb = [...(xData?.photos || []).map(u => ({ thumb: u, src: u, fallback: proxy(u) })), ...allImgs];
+  colWeb = [...(xData?.photos || []).map(u => ({ thumb: u, src: u, fallback: proxy(u) })), ...hdPhotos, ...allImgs];
   $('colWebBox').classList.toggle('hidden', !colWeb.length);
   $('colWeb').innerHTML = colWeb.map((it, i) => `<img src="${esc(it.thumb)}" loading="lazy" data-i="${i}" alt="">`).join('');
   $('colWeb').querySelectorAll('img').forEach(img => {
@@ -1626,6 +1822,7 @@ function useCollage(){
   out.width = colCanvas.width; out.height = colCanvas.height;
   out.getContext('2d').drawImage(colCanvas, 0, 0);
   colExport = false; renderCollage();
+  ++photoRequest; clearHDSelection();
   photo = out; ph = { s: 1, x: 0, y: 0 };
   closeCollage(); render();
   document.querySelectorAll('.hrow img').forEach(x => x.classList.remove('active'));
@@ -1899,6 +2096,7 @@ function doNewPost(){
     const tOn = $('titleOn'); if (tOn) tOn.checked = false; hide('titleBox');
     hide('sourcesBox'); html('sources');
     hide('suggestBox'); html('imgGroups'); html('imgLinks');
+    ++photoRequest; ++suggestionGeneration; resetHD();
     allImgs = []; photo = null; ph = { s: 1, x: 0, y: 0 };
     col.items = []; col.tree = null; col.layout = 0; col.gap = 0; col.color = '#FFFFFF';
   }catch(e){ console.warn('newPost:', e); }
