@@ -1078,7 +1078,7 @@ Keys:
 
 "headlines": array of EXACTLY 10 different image caption options, in this order:
    - options 1-5: ONE clear, complete news sentence on ONE line, usually 12-20 words. No newline characters. Include the main action and its most useful specific detail.
-   - options 6-10: TWO short lines by default, separated by the JSON escape \\n. Use THREE lines only when a third distinct, important fact needs room; options 9-10 may use three lines if needed. Never add a line just to fill space. Line 1 must state the main news on its own. Each following line adds a different useful fact, not a repeat or a vague conclusion. Keep each line easy to read on an Instagram poster.
+   - options 6-10: ONE compact paragraph per option. Lead with the main news, then add a useful detail in a second short sentence. Options 9-10 may include a third short sentence only for another essential fact. Keep the paragraph around 18-32 words when possible. Separate sentences with a single space. Never insert line breaks, bullets or layout markers.
    Every option must make sense on its own. Extract the concrete news from even a long article: who did what, and the most relevant names, places, dates, amounts, decisions or consequences. Choose different meaningful details across options when the source provides them. Do not force ten artificial angles or repeat the same facts with tiny wording changes.
    Write natural, direct English that a tenth-standard student can understand, without sounding childish. Use simple news words, not vague generalisations, business praise, dramatic claims or filler. Prefer a specific decision or event over a broad summary of someone's strategy.
    State only what the source supports. Distinguish an approval or plan from completed work. Keep reported or unconfirmed claims uncertain in ALL 10 options with words like 'reportedly'; do not turn discussion, interpretation or an anecdote into a confirmed fact. Do not write 'the speakers say' or other commentary framing unless the news itself is specifically about what someone said. Do not invent facts to make options different.
@@ -1101,8 +1101,8 @@ ${CAPTION_SPEC}
 EXAMPLES of tone and format (illustrations only; use facts from the current NEWS instead):
 One line: "*Indian Railways* approves a *₹468 crore* expansion of Mumbai's *Lokmanya Tilak Terminus*."
 One line: "*Suriya* will star in *Arun Matheswaran's* next film, with music by *Anirudh*."
-Two lines (the \\n creates an actual line break when displayed): "Mumbai's *LTT* is set for a *₹468 crore* upgrade.\\nIt could handle *47 more pairs of trains* each day."
-Three lines, only when useful: "Mumbai's *LTT* is getting a *₹468 crore* expansion.\\nThe plan includes four new platform tracks.\\nIt aims to handle more long-distance trains."
+Short paragraph: "Mumbai's *LTT* is set for a *₹468 crore* upgrade. It could handle *47 more pairs of trains* each day."
+Short paragraph with an extra fact: "*Shine Screens* will produce *Suriya 49*. Arun Matheswaran will direct Suriya for the first time. *Anirudh* will compose the music."
 
 ${CAPTION_EXAMPLE}`;
 }
@@ -1168,7 +1168,9 @@ function normalizeResult(j){
   const str = v => typeof v === 'string' ? v.trim() : '';
   const arr = v => Array.isArray(v) ? v : (typeof v === 'string' && v.trim() ? v.split(/\s*,\s*/) : []);
   const out = {
-    headlines: arr(j.headlines).map(str).filter(Boolean),
+    // Let the editor and poster wrap generated paragraphs to their own widths.
+    headlines: arr(j.headlines).map((h,i) => i < 5 ? str(h) :
+      str(h).replace(/\\[rn]|<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean),
     title: str(j.title), para1: str(j.para1), para2: str(j.para2),
     hashtags: arr(j.hashtags).map(str).filter(Boolean).map(h => h.startsWith('#') ? h.replace(/\s+/g, '') : '#' + h.replace(/\s+/g, '')),
     keywords: arr(j.keywords).map(str).filter(Boolean),
@@ -1258,9 +1260,8 @@ async function tryModels(key, ki, models, job){
           const out = await callSmart(key, model, buildPrompt(job.news, job.context, search, job.kind), search, job.kind);
           if (job.kind === 'full'){
             const hs = out.json.headlines;
-            if (hs.length !== 10 || hs.slice(0, 5).some(h => /\n/.test(h)) ||
-                hs.slice(5).some(h => h.split(/\n/).length < 2 || h.split(/\n/).length > 3 || h.split(/\n/).some(line => !line.trim())))
-              throw new Error('PARSE: expected five one-line and five two-or-three-line image captions');
+            if (hs.length !== 10 || hs.some(h => /[\r\n]/.test(h)))
+              throw new Error('PARSE: expected five headlines and five short paragraphs');
           }
           applyResult(out.json, out.sources, job.news, job.kind);
           return { ok: true, label: model + (search ? ' + web search' : '') };
@@ -1344,7 +1345,7 @@ ${kw}`;
   $('optBox').classList.toggle('hidden', !opts.length);
   $('headlineOptions').innerHTML = opts.map((h, i) =>
     (i === 0 ? '<div class="optgroup">One line · 5 options</div>' : '') +
-    (i === 5 ? '<div class="optgroup">Two or three lines · 5 options</div>' : '') +
+    (i === 5 ? '<div class="optgroup">Short paragraphs · 5 options</div>' : '') +
     `<button class="chip${h.trim() === cur ? ' active' : ''}" data-i="${i}">${esc(h).replace(/\*(.+?)\*/g, '<b>$1</b>')}</button>`).join('');
   $('headlineOptions').querySelectorAll('.chip').forEach(b => b.onclick = () => {
     $('headlineOptions').querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
