@@ -1028,11 +1028,12 @@ ${CAPTION_EXAMPLE}`;
 Keys:
 
 "headlines": array of EXACTLY 10 different image caption options, in this order:
-   - options 1-5: ONE short, complete headline on ONE line, ideally 8-14 words. No newline characters.
-   - options 6-10: TWO or THREE short lines separated by the JSON escape \\n. Line 1 gives the main news; the following line(s) add important context without repeating line 1. Keep each line brief enough for an Instagram poster, ideally 8-16 words or fewer when the facts allow.
-   EVERY option must clearly say who did what and preserve the key detail (name, number, date, place or decision). Include essential context across the lines without inventing facts.
-   Use simple, natural English. Vary the wording without changing the meaning. Keep reported or unconfirmed claims uncertain in ALL 10 options (e.g. reportedly, expected to); do not turn them into confirmed news.
-   In every option wrap 2-4 important words or phrases (names, places, numbers, key action) in SINGLE *stars* for highlighting. Never use double stars, emojis, hashtags, SEO keywords, clickbait, all caps or an automatic exclamation mark. Never use the word BREAKING unless it is in the source news.
+   - options 1-5: ONE clear, complete news sentence on ONE line, usually 12-20 words. No newline characters. Include the main action and its most useful specific detail.
+   - options 6-10: TWO short lines by default, separated by the JSON escape \\n. Use THREE lines only when a third distinct, important fact needs room; options 9-10 may use three lines if needed. Never add a line just to fill space. Line 1 must state the main news on its own. Each following line adds a different useful fact, not a repeat or a vague conclusion. Keep each line easy to read on an Instagram poster.
+   Every option must make sense on its own. Extract the concrete news from even a long article: who did what, and the most relevant names, places, dates, amounts, decisions or consequences. Choose different meaningful details across options when the source provides them. Do not force ten artificial angles or repeat the same facts with tiny wording changes.
+   Write natural, direct English that a tenth-standard student can understand, without sounding childish. Use simple news words, not vague generalisations, business praise, dramatic claims or filler. Prefer a specific decision or event over a broad summary of someone's strategy.
+   State only what the source supports. Distinguish an approval or plan from completed work. Keep reported or unconfirmed claims uncertain in ALL 10 options with words like 'reportedly'; do not turn discussion, interpretation or an anecdote into a confirmed fact. Do not write 'the speakers say' or other commentary framing unless the news itself is specifically about what someone said. Do not invent facts to make options different.
+   In every option wrap 1-3 useful names, places, amounts or key phrases in SINGLE *stars* for the existing poster highlight. Never use double stars, emojis, hashtags, SEO keywords, clickbait, all caps or an automatic exclamation mark. Never use the word BREAKING unless it is in the source news.
 
 ${CAPTION_SPEC}
 
@@ -1048,12 +1049,11 @@ ${CAPTION_SPEC}
 
 "google_queries": array of 3 Google Image searches localised to Tamil Nadu / India: the first is specific to this exact news (to find news photos), the other two are general.
 
-EXAMPLE one-line option:
-"*Anura Kumara Dissanayake* reportedly accepts India's *2027 Republic Day* invitation"
-EXAMPLE two-line option (the \\n creates an actual line break when displayed):
-"*Anura Kumara Dissanayake* reportedly accepts India's Republic Day invitation\\nThe celebrations will take place on *January 26, 2027*."
-EXAMPLE three-line option:
-"Sri Lankan President reportedly invited as India's *Republic Day* chief guest\\n*Anura Kumara Dissanayake* is expected to attend\\nThe celebrations will take place on *January 26, 2027*."
+EXAMPLES of tone and format (illustrations only; use facts from the current NEWS instead):
+One line: "*Indian Railways* approves a *₹468 crore* expansion of Mumbai's *Lokmanya Tilak Terminus*."
+One line: "*Suriya* will star in *Arun Matheswaran's* next film, with music by *Anirudh*."
+Two lines (the \\n creates an actual line break when displayed): "Mumbai's *LTT* is set for a *₹468 crore* upgrade.\\nIt could handle *47 more pairs of trains* each day."
+Three lines, only when useful: "Mumbai's *LTT* is getting a *₹468 crore* expansion.\\nThe plan includes four new platform tracks.\\nIt aims to handle more long-distance trains."
 
 ${CAPTION_EXAMPLE}`;
 }
